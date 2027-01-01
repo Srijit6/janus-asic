@@ -24,8 +24,8 @@
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
-  "//": "The default strategy (DELAY 4) adds many buffers and wires. AREA 0 gives the fewest wires.",
-  "SYNTH_STRATEGY": "AREA 0",
+  "//": "DELAY 3 closes the timing at all corners with the settings below. The default (DELAY 4) adds more buffers.",
+  "SYNTH_STRATEGY": "DELAY 3",
 
   "//": "Wire load (pF/um) and resistance (kOhm/um) for estimates before routing. The PDK gives no values, and the",
   "//": "values of the technology LEF are 1.8 times less than the extracted load of our layouts. See docs/PPA.md.",
