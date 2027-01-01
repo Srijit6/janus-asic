@@ -88,10 +88,10 @@ module janus_engine (
   assign time_flat[15:0] = 16'd0;
   assign time_flat[255:240] = 16'd0;
   wire [19:0] grace = expand(r_time[14]);
-  reg [21:0] gone_limit;  // grace + tolerance; a register, because it is the start of a long path
+  reg [21:0] gone_limit;  // grace + tolerance + 2; a register, because it is the start of a long path
   always @(posedge clk or negedge rst_n)
-    if (!rst_n) gone_limit <= 22'd0;
-    else gone_limit <= {2'b00, grace} + {14'd0, tol};
+    if (!rst_n) gone_limit <= 22'd2;
+    else gone_limit <= {2'b00, grace} + {14'd0, tol} + 22'd2;
 
   // ---------------------------------------------------------------- FIFOs
   wire [9:0] tx_word, rx_word;
@@ -165,22 +165,41 @@ module janus_engine (
   wire [3:0] chg = s2 ^ prev;
   reg [3:0][19:0] tr;  // anchor timer of the slot
   reg [3:0][21:0] d_min, d_max, d_late;  // pin time - min, pin time - max; d_min and d_late: of the change
-  reg [3:0] is_early, is_late, is_close, is_gone, is_due, is_sat;
-  integer a;
-  always @* begin
+  always @* begin : slot_time
+    integer a;
     for (a = 0; a < 4; a = a + 1) begin
       tr[a] = s_ref[a] == 2'd0 ? t[0] : s_ref[a] == 2'd1 ? t[1] : t[2];
       d_min[a] = {2'b00, tr[a]} - 22'd2 - {19'd0, page[a]} - {2'b00, s_min[a]};
       d_late[a] = {2'b00, tr[a]} - 22'd2 - {19'd0, page[a]} - {2'b00, s_max[a]};
       d_max[a] = {2'b00, tr[a]} - 22'd2 - {2'b00, s_max[a]};
-      is_sat[a] = tr[a] == TMAX;  // the timer is at its limit: each window is closed
-      is_early[a] = $signed(d_min[a]) < -$signed({14'd0, tol});
-      is_late[a] = $signed(d_late[a]) > $signed({14'd0, tol});
-      is_close[a] = $signed(d_max[a]) >= $signed({14'd0, tol});
-      is_gone[a] = $signed(d_max[a]) > $signed(gone_limit);
-      is_due[a] = {1'b0, tr[a]} + 21'd1 >= {1'b0, s_fat[a] ? fault_at : s_at[a]};
     end
   end
+
+  // The comparisons of a slot are registers. They are calculated one cycle before, from the next values of the timers
+  // and of the slot. Thus the comparison and the decision are not in the same clock cycle, and the behavior is the same
+  // as with comparisons of the present values.
+  reg [3:0] is_early, is_late, is_close, is_gone, is_due, is_sat;
+  reg arm;
+  // Timer `tx` against the limits of a slot. The limits do not use the timer, and `tx` has only one comparison, because
+  // `tx` is late in the cycle. `held` tells that a change is held; `pg` is its age.
+  function [5:0] compare(input [19:0] tx, input held, input [2:0] pg, input [19:0] at, input [19:0] mn,
+                         input [19:0] mx, input [7:0] tl, input [21:0] gone);
+    reg signed [22:0] x, lo, lo_held, hi, hi_held, hi_gone;
+    begin
+      x = $signed({3'd0, tx});
+      lo = $signed({3'd0, mn}) - $signed({15'd0, tl}) + 23'sd2;
+      lo_held = lo + $signed({20'd0, pg});
+      hi = $signed({3'd0, mx}) + $signed({15'd0, tl}) + 23'sd2;
+      hi_held = hi + $signed({20'd0, pg});
+      hi_gone = $signed({3'd0, mx}) + $signed({1'b0, gone});
+      compare[0] = held ? x < lo_held : x < lo;  // early
+      compare[1] = held ? x > hi_held : x > hi;  // late
+      compare[2] = x >= hi;  // close
+      compare[3] = x > hi_gone;  // gone
+      compare[4] = x + 23'sd1 >= $signed({3'd0, at});  // due
+      compare[5] = tx == TMAX;  // at the limit
+    end
+  endfunction
 
   function [15:0] sat16(input signed [21:0] x);
     sat16 = (x > 22'sd32767) ? 16'h7FFF : (x < -22'sd32768) ? 16'h8000 : x[15:0];
@@ -246,7 +265,7 @@ module janus_engine (
 
   // ---------------------------------------------------------------- next state
   reg [3:0] busy0;
-  reg timed_level, set_pending, done, done_alt, arm, halt_now;
+  reg timed_level, set_pending, done, done_alt, halt_now;
   reg [1:0] done_line, done_set;
   reg [19:0] done_anchor;
   reg [6:0] done_target;
@@ -256,6 +275,7 @@ module janus_engine (
   reg [2:0] v_cause;
   reg [6:0] v_pc;
   reg [15:0] v_err;
+  reg [2:0][19:0] t_inc;
   reg close;
   integer l, m;
 
@@ -329,7 +349,8 @@ module janus_engine (
     set_pending = 1'b0;
     for (l = 0; l < 4; l = l + 1)
       if (sb[l] && s_level[l] && s_set[l] != 0 && (s_set[l] - 2'd1 == i_ref || s_set[l] == i_set)) set_pending = 1'b1;
-    for (m = 0; m < 3; m = m + 1) t_n[m] = (t[m] == TMAX) ? TMAX : t[m] + 20'd1;
+    for (m = 0; m < 3; m = m + 1) t_inc[m] = (t[m] == TMAX) ? TMAX : t[m] + 20'd1;
+    t_n = t_inc;
 
     // Glitch generator
     gl_on_n = gl_on;
@@ -454,7 +475,8 @@ module janus_engine (
       done_alt = s_alt[done_line];
       done_set = s_set[done_line];
       done_target = s_target[done_line];
-      if (done_set != 0) t_n[done_set-2'd1] = done_anchor;
+      if (done_set != 0)
+        t_n[done_set-2'd1] = done_anchor;
       for (l = 0; l < 4; l = l + 1)
         if (sb_n[l] && !s_level[l]) begin
           sb_n[l] = 1'b0;
@@ -532,7 +554,8 @@ module janus_engine (
         if (!set_pending) begin
           if (op == OP_EDGE && i_owner == OWN_NONE) begin
             if ({2'b00, x_tr} >= {2'b00, x_at} + 22'd2) begin
-              if (i_set != 0) t_n[i_set-2'd1] = clamp20({3'd0, x_tr} - {3'd0, x_at} + 23'd1);
+              if (i_set != 0)
+                t_n[i_set-2'd1] = clamp20({3'd0, x_tr} - {3'd0, x_at} + 23'd1);
               pc_n = pc + 7'd1;
             end
           end else if (!sb[i_line] && !(op == OP_LEVEL && (i_ack || i_par) && timed_level)) begin
@@ -730,6 +753,31 @@ module janus_engine (
       end
     end
 
+  // Comparisons for the next cycle (see `compare`)
+  wire [19:0] x_fault = clamp20({3'd0, x_at} + {{7{r_farg[15]}}, r_farg});
+  wire x_fat = f_hit && r_fault[2:0] == F_SHIFT;
+  // An instruction does not arm a slot in the cycle that sets its anchor. Thus the timer of a new slot only counts.
+  wire [19:0] t_arm = i_ref == 2'd0 ? t_inc[0] : i_ref == 2'd1 ? t_inc[1] : t_inc[2];
+  reg [3:0][5:0] c_n;
+  integer c;
+  always @* begin : next_compare
+    integer a;
+    reg [2:0] pg;
+    for (a = 0; a < 4; a = a + 1) begin
+      pg = chg[a] ? 3'd1 : page[a] + 3'd1;
+      if (arm && i_line == a[1:0])
+        c_n[a] = compare(t_arm, page_n[a] != 3'd0, pg, x_fat ? x_fault : x_at, x_min, x_max, tol, gone_limit);
+      else
+        c_n[a] = compare(s_ref[a] == 2'd0 ? t_n[0] : s_ref[a] == 2'd1 ? t_n[1] : t_n[2], page_n[a] != 3'd0, pg,
+                         s_fat[a] ? fault_at : s_at[a], s_min[a], s_max[a], tol, gone_limit);
+    end
+  end
+  always @(posedge clk or negedge rst_n)
+    if (!rst_n) {is_sat, is_due, is_gone, is_close, is_late, is_early} <= {20'hFFFFF, 4'd0};
+    else
+      for (c = 0; c < 4; c = c + 1)
+        {is_sat[c], is_due[c], is_gone[c], is_close[c], is_late[c], is_early[c]} <= c_n[c];
+
   // The fields of a slot change only when an instruction arms it
   always @(posedge clk or negedge rst_n)
     if (!rst_n) begin
@@ -777,8 +825,8 @@ module janus_engine (
       s_at[i_line] <= x_at;
       s_min[i_line] <= x_min;
       s_max[i_line] <= x_max;
-      s_fat[i_line] <= f_hit && r_fault[2:0] == F_SHIFT;
-      if (f_hit) fault_at <= clamp20({3'd0, x_at} + {{7{r_farg[15]}}, r_farg});
+      s_fat[i_line] <= x_fat;
+      if (f_hit) fault_at <= x_fault;
     end
 
   // ---------------------------------------------------------------- violation log and read port
