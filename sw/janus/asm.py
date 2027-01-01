@@ -163,6 +163,9 @@ def assemble(text, clock=60e6, grace="20us", **defs):
         hi = None if f["max"] == T_INF else p.cycles[m[3]]
         if at < lo or (hi is not None and at > hi):
             raise AsmError(ln, f"impossible window: min {lo}, at {at}, max {hi} cycles")
+        if hi is not None and hi < MIN_LATENCY:
+            p.warnings.append(f"line {ln}: the window ends {hi} cycles after t{m[4]}; an engine needs "
+                              f"{MIN_LATENCY} cycles from an edge to its next edge")
         return s[:m.start()].strip(), f
 
     def lineno(n, ln):
@@ -255,21 +258,28 @@ def _plain(s, ln, window, lineno, label, tidx, sub, cfg):
 
 
 def _flow(p, cfg):
-    """Examine all paths: owner changes on push-pull lines, and the end of memory."""
+    """Examine all paths: owner changes on push-pull lines, anchors without a value, and the end of memory."""
     n = len(p.words)
     holder0 = tuple({0: None, 1: 0, 2: 1}[c["owner"]] for c in cfg)
-    seen, todo = set(), [(1, holder0)]
+    seen, todo = set(), [(1, holder0, frozenset())]
     while todo:
-        pc, hold = todo.pop()
-        if (pc, hold) in seen:
+        pc, hold, anch = todo.pop()
+        if (pc, hold, anch) in seen:
             continue
-        seen.add((pc, hold))
+        seen.add((pc, hold, anch))
         if pc >= n:
             raise AsmError(p.src[-1], "the program continues after its last instruction")
         d = decode(p.words[pc])
         op, ln = d["op"], p.src[pc]
         if op == HALT:
             continue
+        if op in (EDGE, LEVEL, ALT):
+            if d["ref"] not in anch and not (op == EDGE and d["owner"] != OWN_NONE and d["max"] == T_INF):
+                raise AsmError(ln, f"no event has set the anchor t{d['ref']}; the first event must be an edge "
+                                   "with 'max inf'")
+            before = anch
+            if d["set"]:
+                anch = anch | {d["set"] - 1}
         if op in (EDGE, LEVEL, ALT) and not (op == EDGE and d["owner"] == OWN_NONE) and not d.get("quiet"):
             l, o = d["line"], d["owner"]
             if not cfg[l]["od"]:
@@ -281,20 +291,20 @@ def _flow(p, cfg):
                 if op != ALT:
                     hold = tuple(h)
                 elif op == ALT:
-                    todo.append((d["target"], tuple(h)))
+                    todo.append((d["target"], tuple(h), anch))
         if op == ALT:
             if cfg[d["line"]]["od"] or d["quiet"]:
-                todo.append((d["target"], hold))
-            if not d["last"]:
-                todo.append((pc + 1, hold))
+                todo.append((d["target"], hold, anch))
+            # After the last alternative, the engine continues here if no alternative can occur.
+            todo.append((pc + 1, hold, before))
         elif op == LOOP:
-            todo += [(d["target"], hold), (pc + 1, hold)]
+            todo += [(d["target"], hold, anch), (pc + 1, hold, anch)]
         elif op == BR:
-            todo.append((d["target"], hold))
+            todo.append((d["target"], hold, anch))
             if not d["always"]:
-                todo.append((pc + 1, hold))
+                todo.append((pc + 1, hold, anch))
         else:
-            todo.append((pc + 1, hold))
+            todo.append((pc + 1, hold, anch))
 
 
 def disassemble(words, times):

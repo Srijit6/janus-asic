@@ -27,7 +27,7 @@ module janus_spi (
   localparam P_CMD = 2'd0, P_ADDR = 2'd1, P_DUMMY = 2'd2, P_DATA = 2'd3;
   reg [1:0] phase;
   reg [4:0] n;
-  reg rd, inc, next;
+  reg rd, inc, next, step;
   reg [31:0] sh;
   wire [31:0] sh_in = {sh[30:0], mosi_s[1]};
   assign miso = sh[31] & rd;
@@ -45,6 +45,7 @@ module janus_spi (
       sh <= 0;
       we <= 0;
       re <= 0;
+      step <= 0;
       addr <= 0;
       wdata <= 0;
     end else begin
@@ -53,7 +54,8 @@ module janus_spi (
       mosi_s <= {mosi_s[0], mosi};
       we <= 1'b0;
       re <= 1'b0;
-      if ((we || re) && inc) addr <= addr + 8'd1;
+      step <= 1'b0;
+      if ((we || step) && inc) addr <= addr + 8'd1;
       if (cs_s[1]) begin
         phase <= P_CMD;
         n <= 0;
@@ -85,13 +87,17 @@ module janus_spi (
           end
           default: begin
             // The host reads the first bit: now the word is used.
-            if (rd && n == 0) re <= 1'b1;
-            if (n == 5'd31) begin
-            if (rd) next <= 1'b1;
-            else begin
-              we <= 1'b1;
-              wdata <= sh_in;
+            // Remove it from its FIFO only if bit 31 told the host that it is valid.
+            if (rd && n == 0) begin
+              step <= 1'b1;
+              re   <= sh[31];
             end
+            if (n == 5'd31) begin
+              if (rd) next <= 1'b1;
+              else begin
+                we <= 1'b1;
+                wdata <= sh_in;
+              end
             end
           end
         endcase

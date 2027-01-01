@@ -70,7 +70,7 @@ def internal(dut):
     u = dut.g_eng[0].g_on.u_engine
     return dict(state=u.state, pc=u.pc, t=u.t, cap=u.cap, par=u.par, k=u.k, ctr=u.ctr, ptr=u.ptr, mute=u.mute,
                 sb=u.sb, free=u.free, nviol=u.nviol, tx=u.tx_count, rx=u.rx_count, under=u.underflow,
-                over=u.overflow, pend=u.pend)
+                over=u.overflow, pend=u.pend, void=u.void_w)
 
 
 def expected(e):
@@ -78,7 +78,7 @@ def expected(e):
     return dict(state=STATES[e.state], pc=e.pc, t=sum(x << 20 * i for i, x in enumerate(e.t)),
                 cap=e.cap[0] | e.cap[1] << 8, par=v(e.par), k=e.k, ctr=e.ctr[0] | e.ctr[1] << 8, ptr=e.ptr,
                 mute=int(e.mute), sb=v(s.busy for s in e.slot), free=v(e.free), nviol=min(e.nviol, 255),
-                tx=len(e.tx), rx=len(e.rx), under=int(e.underflow), over=int(e.overflow), pend=v(e.pend))
+                tx=len(e.tx), rx=len(e.rx), under=int(e.underflow), over=int(e.overflow), pend=v(e.pend), void=int(e.void))
 
 
 async def compare(dut, host, twin, others, cycles, ext=None, host_ops=None, note=""):

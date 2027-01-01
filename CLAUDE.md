@@ -9,6 +9,7 @@ Start each session from `docs/STATUS.md`. The semantics are in `docs/ISA.md`. Re
 - More random programs: `JANUS_SEED0=1000 JANUS_SEEDS=1250 python3 -m pytest -q sw/tests/test_duality.py` (run shards in parallel)
 - Lockstep test, RTL against model: `python3 test/lockstep/run.py 8 50 0` (shards, programs for each shard, first seed)
 - Chip test through the host port: `cd test && make clean && make && python3 -m cocotb_tools.check_results results.xml`
+- Lint and synthesis check: `tools/lint.sh`
 - GDS, precheck, gate-level test: push to GitHub, then `gh run list -b dev`
 
 ## Rules

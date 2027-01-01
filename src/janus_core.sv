@@ -61,7 +61,7 @@ module janus_core #(
 
   // ---------------------------------------------------------------- engines
   wire [7:0] level;  // levels that the engines read
-  wire [7:0] e_low[0:1], e_high[0:1];
+  wire [7:0] e_low[0:1], e_high[0:1], e_val[0:1];
   wire [31:0] e_rdata[0:1];
   genvar e, p, l;
   generate
@@ -82,6 +82,7 @@ module janus_core #(
           wire [3:0] here = {pin_sel[11:9] == p, pin_sel[8:6] == p, pin_sel[5:3] == p, pin_sel[2:0] == p};
           assign e_low[e][p]  = |(here & l_oe & ~l_val);
           assign e_high[e][p] = |(here & l_oe & l_val);
+          assign e_val[e][p]  = &(~here | l_val);
         end
         janus_engine u_engine (
             .clk(clk), .rst_n(rst_n),
@@ -95,6 +96,7 @@ module janus_core #(
       end else begin : g_off
         assign e_low[e] = 8'd0;
         assign e_high[e] = 8'd0;
+        assign e_val[e] = 8'hFF;
         assign e_rdata[e] = 32'd0;
         assign running[e] = 1'b0;
         assign violated[e] = 1'b0;
@@ -109,7 +111,9 @@ module janus_core #(
   // Low has priority. In loopback the pads are released, and a line with no driver reads high.
   wire [7:0] low = e_low[0] | e_low[1];
   wire [7:0] high = e_high[0] | e_high[1];
-  assign pin_out = ~low;
+  // With no driver, the output keeps the last value. Thus the release of an open-drain line cannot give a
+  // short high level if the enable signal of the pad is slower than its data.
+  assign pin_out = ~low & (high | (e_val[0] & e_val[1]));
   assign pin_oe  = loopback ? 8'd0 : low | high;
   assign level   = loopback ? ~low : pin_in;
 

@@ -20,6 +20,8 @@
 | 16 | 2027-01-01 | A host read removes a FIFO word at its first bit, not when the word is loaded. | The chip test found that each read lost the next word. |
 | 17 | 2027-01-01 | `SCL fall` after an I2C start waits for the host. | Without this wait, a slow host makes the controller send 0xFF as the address. |
 | 18 | 2027-01-01 | Program memory uses flip-flops with reset. | The cell library has no flip-flop without reset. Two read ports are simple. SRAM stays a stretch function. |
+| 19 | 2027-01-01 | Corrected 12 findings of an independent review of the RTL against the ISA. | The model and the RTL shared 10 of them, thus the lockstep test could not find them. `sw/tests/test_review.py` and `test/test.py` have a regression test for them. |
+| 20 | 2027-01-01 | The assembler requires the first event to be an edge with `max inf`. | Before the first event, no anchor has a value. |
 
 ## Checked facts
 

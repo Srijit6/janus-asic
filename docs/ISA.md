@@ -61,7 +61,14 @@ output register. Pad delay and the phase of an external edge are not known. `TOL
 `min - TOL <= p <= max + TOL`. `TOL` never changes the time of a driven edge.
 
 **Shortest spacing.** An engine needs 5 cycles between an edge that it sees and the edge that it then drives.
-Each other instruction between the two events adds one cycle. These numbers are design targets until gate G2. The static checker rejects an `at` that is too early.
+Each other instruction between the two events adds one cycle. The RTL and the model agree on these numbers.
+If `at` is too early, the owner drives as soon as it can. The assembler gives a warning if a window ends less than
+5 cycles after its anchor.
+
+**First anchor.** The anchors have no value at the start. The first event must be an edge with `max inf`, and it
+issues with no delay. The assembler rejects a program in which an event can use an anchor that no event has set.
+
+**Time limit.** A timer stops at 1 048 575 cycles. A window that is open at that time closes.
 
 ## 4. Events
 
@@ -89,7 +96,7 @@ Thus windows on different lines can be open at the same time. SPI uses this for 
 
 ### 4.3 Quiet event: `quiet at T of t0`
 
-No line can change until `at`. The engine waits until then. The event can set an anchor to the scheduled time.
+No line can change until the time `T`. The engine waits until then. The event can set an anchor to the scheduled time.
 
 ### 4.4 Values
 
@@ -105,7 +112,7 @@ No line can change until `at`. The engine waits until then. The event can set an
 
 An edge to `data` waits for any change of the line. Its new level is the bit. Manchester code uses this.
 
-If `mack` finds no match, its owner becomes **mute**. A mute engine drives nothing, does not wait for the host,
+If `mack` finds no match, its owner becomes **mute**. A mute engine releases all lines, drives nothing, does not wait for the host,
 and stores no data. It continues to follow the program. The next `mack` that matches ends this condition.
 Thus a target can ignore traffic for other targets and stay in step with the bus.
 
@@ -117,6 +124,8 @@ Thus a target can ignore traffic for other targets and stay in step with the bus
 - An **open-drain** line is low if one or more sides pull it low. If an event gives the line to the other side,
   this side releases it at `at`. If the line is low and its next value from this owner is low, the owner pulls it
   immediately. This change cannot be seen on the bus, and it prevents a glitch.
+- If the line changes to the correct level before the owner drives it, the event is complete. The owner then
+  immediately drives or releases the line. Thus it joins an open-drain edge that another device made first.
 - `AB` is for open-drain lines only. For a joint rise, each side holds the line low from the issue of the event.
   Each side releases it at `at`, or later if it waits for its host. The event is complete when the line rises.
 
@@ -126,6 +135,7 @@ Thus a target can ignore traffic for other targets and stay in step with the bus
 The time of the edge is then the later of `at` and the ready time.
 These are the **only** events that the host can delay, and the program marks them. Use them where the protocol
 has no maximum time. A referee does not wait.
+A choice also waits for the host: its owner does not drive an alternative until it has a transmit word.
 
 ## 5. Rules of the line monitor
 
@@ -134,16 +144,18 @@ has no maximum time. A referee does not wait.
 3. Each other change is a violation. But a change at most 7 cycles before an event of its line issues belongs to
    that event. Thus a fast device can answer before the engine opens the next window. If the time of the change is
    before the window of a level event, it is a STRAY change of the event before.
+   After `z`, an early change is not a violation, but the next event of the line can use it in the same way.
+   The 7 cycles start in the cycle in which the engine sees the change.
 4. An instruction that reads `SA`, `SB`, `K`, or parity waits until all timed level slots are closed.
    It does not wait for `max next` slots.
 5. A new event on a line waits until the slot of that line is closed.
-6. An instruction that refers to an anchor waits if a level event has still to set that anchor.
+6. An instruction that uses or sets an anchor waits if a level event has still to set that anchor.
 
 | Cause | Condition | Time error in the log |
 |---|---|---|
 | EARLY | Change before `min - TOL` | `p - min` (negative) |
-| LATE | Edge after `max + TOL` | `p - max` (positive) |
-| MISSING | No edge at `max + TOL + T14` | `T14` |
+| LATE | Edge or level change after `max + TOL` | `p - max` (positive) |
+| MISSING | No edge at `max + TOL + T14`. Or no alternative of a choice can occur. | `T14`. 0 for a choice. |
 | STRAY | Change when no window is open, also after rule 3 | Cycles since the last window on that line closed (maximum 4095). 0 if an edge has the wrong direction. |
 | VALUE | Wrong constant or parity at the close of a level slot | 0 |
 | CONTEND | This side released the line or drove it, and the bus has the other value | 0 |
@@ -154,7 +166,8 @@ A host bit, `SELF`, also enables the window checks for its own events.
 
 After a violation, a host register selects one action: continue, stop, or jump to a recovery address.
 If the action is "continue", a MISSING edge counts as complete at its time limit.
-In a choice, the alternative that expires last is then the result.
+The action "jump" clears the loop counters, the parity, the bit position, and the mute condition. It keeps the
+transmit word, thus the word starts again from its first bit.
 
 ## 6. Choice
 
@@ -171,7 +184,12 @@ choice A:
 - Each side, and the owner also, branches on the first alternative that it **sees**.
 - An alternative to the present level of its line cannot occur. The engine does not arm it.
   Thus `SDA rise` and `SDA fall` can be in one group.
+- An alternative expires at `max + TOL + T14`. If no alternative can occur, the engine records MISSING with the
+  address of the last alternative, and continues with the instruction after the group.
+- If a tag selects no alternative and a `max` is `inf`, the owner waits until the other side makes an edge or the
+  host stops the engine. The host must send correct tags.
 - A `quiet` alternative occurs if there is no edge before its `max`. It uses a line that is not in the group.
+  A quiet alternative does not drive or release its line.
 - Alternatives can have different owners. The static checker then gives a warning, because both sides can
   choose at the same time. This is a mixed choice.
 
@@ -198,6 +216,7 @@ A branch condition is always data that was on the bus. There is no branch on a h
 or a role. Thus both sides always take the same branch.
 
 If a `data` event has no transmit word, the owner sends 1 and sets the sticky flag UNDERFLOW.
+It then sends 1 for the remaining bits of that word. A word that arrives in this time is kept for the next word.
 
 ## 8. Encoding
 
@@ -438,7 +457,7 @@ The model in `sw/janus/model.py` obeys these rules. The RTL must agree on each c
 6. **Level close.** A timed level closes in the cycle with pin time `max + TOL`. A change in this cycle is permitted,
    and the sample includes it.
 7. **Capture.** Each side captures one bit at most in each cycle. If two levels of one side close together, the
-   lower line is first, and the other slot closes one cycle later.
+   lower line is first, and the other slot closes one cycle later. This also applies to `max next`.
 8. **Violations.** The log stores one record at most for each cycle. A completed edge is first, then the lowest line.
    The log keeps the first 4 records until the host reads them. A counter continues to count.
 

@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "sw"))
 from janus import host as H                 # noqa: E402
 from janus.asm import assemble              # noqa: E402
 
+GAP0 = 171                                  # first time of the read sweep
 NS = 16.6                                   # clock period; 60 MHz is 16.67 ns
 
 
@@ -61,6 +62,7 @@ class Pads:
 
     def __init__(self, dut):
         self.dut, self.drive, self.level, self.fights = dut, {}, [1] * 8, 0
+        self.last = 0, 0
         dut.uio_in.value = 0xFF
         cocotb.start_soon(self.run())
 
@@ -72,6 +74,9 @@ class Pads:
                 continue
             oe, out = int(d.uio_oe.value), int(d.uio_out.value)
             lv = []
+            # A release must not change the output data from low to high: the pad could drive high for a moment.
+            self.fights += bool(self.last[0] & ~oe & ~self.last[1] & out)
+            self.last = oe, out
             for i in range(8):
                 drv = [out >> i & 1] if oe >> i & 1 else []
                 if self.drive.get(i) is not None:
@@ -296,3 +301,27 @@ async def test_registers_trigger_interrupt(dut):
     await ClockCycles(dut.clk, 3)
     assert int(dut.uio_oe.value) == 0 and bit(dut.uo_out, 4) == 0
     await Timer(1, "us")
+
+
+@cocotb.test()
+async def test_poll_does_not_lose_a_word(dut):
+    """A word arrives in the receive FIFO at each phase of a host read. If the host reads "empty", the word must
+    stay in the FIFO for the next read."""
+    chip, pads = await start(dut)
+    p = assemble("""
+    time gap = 200 cycles
+    line C idle A high opendrain
+    A: C fall at T0 min T0 max inf of t0 set t0
+    quiet at gap of t0
+    mark 90
+    halt""")
+    await prepare(chip, p)
+    early = late = 0
+    for gap in range(GAP0, GAP0 + 48, 3):           # the critical time is 4 cycles long
+        await chip.set_time(0, p.names["gap"], gap)
+        await chip.control(start=1)
+        first = (await chip.read(0x94))[0]
+        second = (await chip.read(0x94))[0]
+        assert [first >> 31, second >> 31] in ([1, 0], [0, 1]), (gap, hex(first), hex(second))
+        early, late = early + (first >> 31), late + (second >> 31)
+    assert early > 2 and late > 2, "the sweep must include the time of the read"
