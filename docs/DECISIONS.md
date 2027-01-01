@@ -23,6 +23,7 @@
 | 19 | 2027-01-01 | Corrected 12 findings of an independent review of the RTL against the ISA. | The model and the RTL shared 10 of them, thus the lockstep test could not find them. `sw/tests/test_review.py` and `test/test.py` have a regression test for them. |
 | 20 | 2027-01-01 | The assembler requires the first event to be an edge with `max inf`. | Before the first event, no anchor has a value. |
 | 21 | 2027-01-01 | Program memory uses latches with reset and one clock gate for each word (`src/janus_store.sv`). The synthesis strategy is `DELAY 3`. | The first layout with flip-flops failed: cell utilization 69 %, 101 % of the routing resources used, and a router error. 5364 hold buffers were necessary, most of them for the enable loops of the memory. The cell area after synthesis decreases by approximately 40 %. |
+| 22 | 2027-01-01 | The read port of the program memory is a tree of 4-to-1 multiplexer cells (`janus_read` in `src/janus_store.sv`). Placement density is 42 %, and the synthesis strategy is `AREA 0`. This replaces the strategy of decision 21. | Synthesis made 128 decoded select lines, and each of them went to all 32 bits. In comparison trials that stopped after global routing, the tree decreased the routing use from 59 % (`AREA 0`, density 60 %) to 32 %, and no routing region was overloaded. The memory keeps 128 words. |
 
 ## Checked facts
 

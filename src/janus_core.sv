@@ -54,10 +54,12 @@ module janus_core #(
 
   // ---------------------------------------------------------------- program memory
   wire [31:0] mem[0:127];
+  wire [4095:0] mem_flat;
   genvar w;
   generate
     for (w = 0; w < 128; w = w + 1) begin : g_mem
       janus_store #(.W(32)) u_word (.clk(clk), .rst_n(rst_n), .we(we && addr == w[7:0]), .d(wdata), .q(mem[w]));
+      assign mem_flat[32*w+:32] = mem[w];
     end
   endgenerate
 
@@ -72,11 +74,13 @@ module janus_core #(
         wire sel = addr[7:5] == {2'b10, e[0]};
         wire [6:0] pc_next;
         reg [31:0] ir;
+        wire [31:0] fetched;
+        janus_read u_read (.mem(mem_flat), .a(pc_next), .q(fetched));
         wire [3:0] l_in, l_oe, l_val;
         wire [11:0] pin_sel;
         always @(posedge clk or negedge rst_n)
           if (!rst_n) ir <= 32'd0;
-          else ir <= mem[pc_next];
+          else ir <= fetched;
         for (l = 0; l < 4; l = l + 1) begin : g_in
           assign l_in[l] = level[pin_sel[3*l+:3]];
         end

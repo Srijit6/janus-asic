@@ -6,6 +6,7 @@ All numbers are from the Tiny Tapeout flow (LibreLane, IHP CMOS5L) in GitHub Act
 |---|---|---|---|---|---|---|---|---|
 | 2027-01-01 | Template adder, 8x4 tiles, 16.6 ns | 875 | 1 208 170 | 0.07 % | 8.29 ns | 6.51 ns | 0 / 0 / 0 | 34.6 min |
 | 2027-01-01 | One engine, flip-flop memory, commit 436d95b. Detailed routing FAILED. | 835 840 | 1 208 170 | 69 % | (4.27 ns, typical corner, before routing) | (0.27 ns) | No result | 42.8 min |
+| 2027-01-01 | One engine, latch memory, `DELAY 3`, commit 90e124a. Routing, Magic DRC, LVS, and antenna checks are clean. Timing FAILED: setup violations at the slow and typical corners, hold violations at all corners. | See note | 1 208 170 | See note | Negative | Negative | 0 / 0 / 0 | 258 min |
 
 Source: `final/metrics.json` in the artifact `GDS_logs` of the `gds` workflow.
 

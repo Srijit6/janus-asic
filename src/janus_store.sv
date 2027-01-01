@@ -39,3 +39,35 @@ module janus_store #(
   endgenerate
 `endif
 endmodule
+
+// Read port of the program memory: a tree of 4-to-1 multiplexer cells for each bit. A tree needs only the address
+// bits, and not 128 decoded select lines that go to each bit.
+module janus_read (
+    input  wire [4095:0] mem,
+    input  wire [6:0] a,
+    output wire [31:0] q
+);
+`ifdef JANUS_SIM
+  assign q = mem[{a, 5'd0}+:32];
+`else
+  genvar b, i;
+  generate
+    for (b = 0; b < 32; b = b + 1) begin : g_bit
+      wire [31:0] m1;
+      wire [7:0] m2;
+      wire [1:0] m3;
+      for (i = 0; i < 32; i = i + 1) begin : g_1
+        sg13cmos5l_mux4_1 u (.A0(mem[32*(4*i)+b]), .A1(mem[32*(4*i+1)+b]), .A2(mem[32*(4*i+2)+b]),
+                             .A3(mem[32*(4*i+3)+b]), .S0(a[0]), .S1(a[1]), .X(m1[i]));
+      end
+      for (i = 0; i < 8; i = i + 1) begin : g_2
+        sg13cmos5l_mux4_1 u (.A0(m1[4*i]), .A1(m1[4*i+1]), .A2(m1[4*i+2]), .A3(m1[4*i+3]), .S0(a[2]), .S1(a[3]), .X(m2[i]));
+      end
+      for (i = 0; i < 2; i = i + 1) begin : g_3
+        sg13cmos5l_mux4_1 u (.A0(m2[4*i]), .A1(m2[4*i+1]), .A2(m2[4*i+2]), .A3(m2[4*i+3]), .S0(a[4]), .S1(a[5]), .X(m3[i]));
+      end
+      assign q[b] = a[6] ? m3[1] : m3[0];
+    end
+  endgenerate
+`endif
+endmodule

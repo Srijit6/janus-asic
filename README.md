@@ -57,7 +57,7 @@ Date: 2027-01-01. All results are from simulation or from the layout tools. Ther
 | RTL equals the model | No difference in any cycle of the latest 220 seeds | [test/lockstep](test/lockstep) |
 | Chip through its pins | 7 of 7 tests pass. The other side of the bus does not use Janus code. | [test/test.py](test/test.py) |
 | Independent review | 12 findings. The defects are corrected. | [test_review.py](sw/tests/test_review.py), decision 19 |
-| **Layout of one engine** | **Not done. The first layout was not routable. A new build operates now.** | [docs/PPA.md](docs/PPA.md), decision 21 |
+| **Layout of one engine** | **Not done. The last layout is clean for DRC and LVS, but it fails timing. A new build operates now.** | [docs/PPA.md](docs/PPA.md), decision 22 |
 | Precheck and gate-level test of the layout | Not done. They start after the layout. | |
 | Second engine and loopback self-test | Not done | Gate G3 in [docs/STATUS.md](docs/STATUS.md) |
 | Formal proofs, mutation tests, external decoders | Not done | Gates G4 and G5 |

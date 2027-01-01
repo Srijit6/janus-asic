@@ -6,7 +6,7 @@ Date: 2027-01-01. Branch: `dev`.
 |---|---|---|
 | G0 | 2 January | Passed on 2027-01-01. `test`, `gds`, precheck, and `gl_test` pass with 8x4 tiles. See `docs/PPA.md`. |
 | G1 | 4 January | Passed in the model. The user approved the ISA. UART, SPI modes 0 to 3, and I2C operate as A, B, and REFEREE. SABOTEUR tests find the faults. |
-| G2 | 8 January | In progress. The RTL of one engine is complete. The GDS run, precheck, and `gl_test` must pass. |
+| G2 | 8 January | In progress. The layout of commit 90e124a is clean for DRC, LVS, and antenna, but it fails timing. A new layout with much less wiring (decision 22) is in operation. |
 | G3 to G6 | | Not started |
 
 ## Results (all simulated)
@@ -20,8 +20,8 @@ Date: 2027-01-01. Branch: `dev`.
 ## Risks
 
 1. One full CI run (GDS and precheck) takes about one hour for the template. A full design takes longer.
-2. The timing at 60 MHz after place and route is not known. Before layout, the longest path of the slow corner is
-   approximately 12 ns of 16.6 ns.
+2. The timing at 60 MHz after place and route is not closed. The first complete layout fails setup and hold.
+3. Two engines: the trial with the old memory read port was not routable. A trial with the new port is necessary.
 
 ## Next step
 
