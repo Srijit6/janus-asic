@@ -758,19 +758,17 @@ module janus_engine (
   wire x_fat = f_hit && r_fault[2:0] == F_SHIFT;
   // An instruction does not arm a slot in the cycle that sets its anchor. Thus the timer of a new slot only counts.
   wire [19:0] t_arm = i_ref == 2'd0 ? t_inc[0] : i_ref == 2'd1 ? t_inc[1] : t_inc[2];
+  wire [2:0] pg_arm = chg[i_line] ? 3'd1 : page[i_line] + 3'd1;
+  wire [5:0] c_arm = compare(t_arm, page_n[i_line] != 3'd0, pg_arm, x_fat ? x_fault : x_at, x_min, x_max, tol,
+                             gone_limit);
   reg [3:0][5:0] c_n;
   integer c;
   always @* begin : next_compare
     integer a;
-    reg [2:0] pg;
-    for (a = 0; a < 4; a = a + 1) begin
-      pg = chg[a] ? 3'd1 : page[a] + 3'd1;
-      if (arm && i_line == a[1:0])
-        c_n[a] = compare(t_arm, page_n[a] != 3'd0, pg, x_fat ? x_fault : x_at, x_min, x_max, tol, gone_limit);
-      else
-        c_n[a] = compare(s_ref[a] == 2'd0 ? t_n[0] : s_ref[a] == 2'd1 ? t_n[1] : t_n[2], page_n[a] != 3'd0, pg,
-                         s_fat[a] ? fault_at : s_at[a], s_min[a], s_max[a], tol, gone_limit);
-    end
+    for (a = 0; a < 4; a = a + 1)
+      c_n[a] = (arm && i_line == a[1:0]) ? c_arm :
+               compare(s_ref[a] == 2'd0 ? t_n[0] : s_ref[a] == 2'd1 ? t_n[1] : t_n[2], page_n[a] != 3'd0,
+                       chg[a] ? 3'd1 : page[a] + 3'd1, s_fat[a] ? fault_at : s_at[a], s_min[a], s_max[a], tol, gone_limit);
   end
   always @(posedge clk or negedge rst_n)
     if (!rst_n) {is_sat, is_due, is_gone, is_close, is_late, is_early} <= {20'hFFFFF, 4'd0};
