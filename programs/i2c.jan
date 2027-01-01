@@ -12,7 +12,7 @@ line SDA idle A high opendrain
 order msb
 
 idle:  A:  SDA fall       at low  min tLOW  max inf of t2 set t1 wait tx
-start: A:  SCL fall       at high min tHIGH max inf of t1 set t0
+start: A:  SCL fall       at high min tHIGH max inf of t1 set t0 wait tx
 addr:  A:  SDA = data     at dly  min T0    max tVD of t0
        A:  SCL rise       at low  min tLOW  max inf of t0 set t1
        A:  SCL fall       at high min tHIGH max inf of t1 set t0

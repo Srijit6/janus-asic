@@ -16,6 +16,10 @@
 | 12 | 2027-01-01 | `tSU;STA` has its own time in the I2C program. | The static checker found that draft 1 used `tLOW`, which is wrong at 400 kHz. |
 | 13 | 2027-01-01 | Protocol tests also decode the waveform. | A defect put into the parity logic was not found by the roles, because all roles share that logic. |
 | 14 | 2027-01-01 | Publish the repository. Commits use the GitHub noreply address. | Public repositories have free CI minutes. The user approved this. |
+| 15 | 2027-01-01 | A change is held for 7 cycles before it is a STRAY change. | A chip test with a fast SPI target gave a false violation: the target answered before the engine opened the next window. |
+| 16 | 2027-01-01 | A host read removes a FIFO word at its first bit, not when the word is loaded. | The chip test found that each read lost the next word. |
+| 17 | 2027-01-01 | `SCL fall` after an I2C start waits for the host. | Without this wait, a slow host makes the controller send 0xFF as the address. |
+| 18 | 2027-01-01 | Program memory uses flip-flops with reset. | The cell library has no flip-flop without reset. Two read ports are simple. SRAM stays a stretch function. |
 
 ## Checked facts
 

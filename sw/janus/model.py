@@ -11,6 +11,8 @@ EARLY, LATE, MISSING, STRAY, VALUE, CONTEND = "EARLY", "LATE", "MISSING", "STRAY
 SYNC = 2
 GLITCH_WIDTH = 4
 SETTLE = 8
+LOG_DEPTH = 4
+HOLD = 7                # a change is held for this number of cycles before it is a stray change
 
 
 class Slot:
@@ -45,6 +47,8 @@ class Engine:
         self.ptr, self.lsb, self.odd, self.mute = 0, 0, 0, False
         self.wait_line = self.alt_i = 0
         self.glitch = None
+        self.pend, self.page = [False] * 4, [0] * 4     # held change, and cycles since it was seen
+        self.old = (0, 0)                               # (address, error) if a held change is a stray change
         self.tx, self.rx, self.log = deque(), deque(), []
         self.nviol, self.underflow, self.overflow = 0, False, False
         self.cycle, self.trace = 0, None
@@ -59,8 +63,10 @@ class Engine:
         return self.self_check or not s.mine
 
     def violation(self, pc, line, cause, err):
-        self.nviol += 1
-        self.log.append((pc, line, cause, max(-32768, min(32767, err))))
+        if not self._violated:                  # one record for each cycle
+            self.nviol += 1
+            if len(self.log) < LOG_DEPTH:
+                self.log.append((pc, line, cause, max(-32768, min(32767, err))))
         self._violated = True
 
     def push(self, src, data):
@@ -90,6 +96,7 @@ class Engine:
         lvl, chg = list(self.s2), [a != b for a, b in zip(self.s2, self.prev)]
         was_busy = [s.busy for s in self.slot]
         was_state = self.state
+        was_pend, page = list(self.pend), list(self.page)
         timed_level = any(s.busy and s.kind == LEVEL and not s.next for s in self.slot)
         pending = {s.set - 1 for s in self.slot if s.busy and s.kind == LEVEL and s.set}
         tx_ok, rx_ok = bool(self.tx), len(self.rx) < self.fifo
@@ -125,13 +132,15 @@ class Engine:
                 if p >= s.max + self.tol:
                     done = (l, s, t0[s.ref] - s.max + 1)
                 continue
-            if chg[l] and (s.v is None or lvl[l] == s.v):
+            if (chg[l] or was_pend[l]) and (s.v is None or lvl[l] == s.v):
+                p -= page[l]
+                self.pend[l] = False
                 if self.checks(s):
                     if p + self.tol < s.min:
                         self.violation(s.pc, l, EARLY, p - s.min)
                     elif not s.inf and p > s.max + self.tol:
                         self.violation(s.pc, l, LATE, p - s.max)
-                done = (l, s, SYNC + 1)
+                done = (l, s, SYNC + 1 + page[l])
                 if s.capture is not None:
                     self._capture(s.capture, lvl[l])
                     captured.add(s.capture)
@@ -149,8 +158,12 @@ class Engine:
         for l, s in enumerate(self.slot):
             if was_busy[l] and s.kind == LEVEL:
                 p = t0[s.ref] - SYNC
-                if chg[l] and p + self.tol < s.min and self.checks(s):
-                    self.violation(s.pc, l, EARLY, p - s.min)
+                if was_pend[l]:
+                    self.pend[l] = False
+                    if p - page[l] + self.tol < s.min:
+                        self.violation(self.old[0], l, STRAY, self.old[1])
+                if chg[l] and p - page[l] + self.tol < s.min and self.checks(s):
+                    self.violation(s.pc, l, EARLY, p - page[l] - s.min)
                 close = done is not None if s.next else p >= s.max + self.tol
                 if close and s.capture in (0, 1) and s.capture in captured:
                     close = False               # one capture for each side in each cycle
@@ -169,11 +182,23 @@ class Engine:
                         tn[s.set - 1] = min(max(t0[s.ref] - s.at0 + 1, 0), TIMER_MAX)
                     s.busy, s.age = False, 0
                     self.free[l] = int(s.z)
-            elif chg[l] and not self.free[l] and not (done and done[0] == l):
-                if was_busy[l]:                 # edge in the wrong direction
-                    self.violation(s.pc, l, STRAY, 0)
-                else:
-                    self.violation(s.pc, l, STRAY, s.age + 1)
+            elif was_busy[l]:
+                if not (done and done[0] == l):
+                    if chg[l]:                  # edge in the wrong direction
+                        self.violation(s.pc, l, STRAY, 0)
+                    elif was_pend[l]:
+                        self.violation(self.old[0], l, STRAY, self.old[1])
+                self.pend[l] = False
+            elif was_pend[l]:
+                if chg[l] or page[l] == HOLD:   # a second change, or no event for this line
+                    self.violation(s.pc, l, STRAY, s.age + 1 - page[l])
+                    self.pend[l] = False
+            elif chg[l] and not self.free[l]:
+                self.pend[l], self.page[l] = True, 0
+            if self.pend[l]:
+                self.page[l] += 1
+            else:
+                self.page[l] = 0
             if not was_busy[l]:
                 s.age = min(s.age + 1, 4095)
 
@@ -200,12 +225,12 @@ class Engine:
 
         if self._violated and self.on_violation != "continue":
             self.state = "RUN"
+            self.pend, self.page = [False] * 4, [0] * 4
             for s in self.slot:
                 s.busy = False
             self.pc, self.alt_i = self.recover, 0
             if self.on_violation == "stop":
-                self.state = "HALT"
-                oe = [0] * 4
+                self._halt(oe)
 
         self.t, self.oe, self.val = tn, oe, val
         self.prev, self.s2, self.s1 = self.s2, self.s1, [pinlevels[p] for p in self.pins]
@@ -234,6 +259,13 @@ class Engine:
                 if g[2] == 0:
                     self.glitch = None
 
+    def _halt(self, oe):
+        """Release all lines and turn the line monitor off."""
+        self.state, self.glitch = "HALT", None
+        self.pend, self.page = [False] * 4, [0] * 4
+        for l in range(4):
+            oe[l], self.slot[l].busy, self.free[l] = 0, False, 1
+
     def _capture(self, side, bit):
         self.cap[side] = (self.cap[side] << 1 | bit) & 0xFF
         self.par[side] ^= bit
@@ -242,9 +274,8 @@ class Engine:
         d = decode(self.mem[self.pc])
         op, nxt = d["op"], (self.pc + 1) % MEM_WORDS
         if op == HALT:
-            self.state = "HALT"
-            for l in range(4):
-                oe[l] = 0
+            if not timed_level and not any(self.pend) and not (self._violated and self.on_violation == "jump"):
+                self._halt(oe)
             return
         if op == CFG:
             self.lsb, self.odd = d["lsb"], d["odd"]
@@ -255,6 +286,7 @@ class Engine:
                 val[l] = 0 if c["od"] else c["level"]
                 oe[l] = int(drive and (not c["od"] or not c["level"]))
                 self.free[l] = 1
+            self.pend, self.page = [False] * 4, [0] * 4
             self._idle_free = [int(c["owner"] == 0) for c in d["lines"]]
             self.state, self.settle = "SETTLE", SETTLE
             self.pc = nxt
@@ -320,8 +352,10 @@ class Engine:
     def _arm(self, d, l, lvl, rx_ok, oe):
         s = self.slot[l]
         op, owner = d["op"], d["owner"]
-        if op == ALT and not d["quiet"] and d["value"] == lvl[l]:
+        if op == ALT and not d["quiet"] and d["value"] == lvl[l] ^ self.pend[l]:
             return                              # cannot occur
+        if self.pend[l]:
+            self.old = (s.pc, s.age + 1 - self.page[l])
         mine = self.active(owner)
         s.kind, s.pc, s.owner, s.ref, s.set = op, self.pc, owner, d["ref"], d["set"]
         s.wtx, s.wrx, s.idx, s.target = d["wtx"], d["wrx"], self.alt_i, d.get("target", 0)
@@ -375,7 +409,7 @@ class Engine:
                         drive_v = v ^ 1
                     elif f.kind == "missing":
                         s.skip = True
-                    elif f.kind == "glitch":
+                    elif f.kind == "glitch" and not s.z:
                         s.glitch = f.arg
                 f.seen += 1
         elif oe[l]:

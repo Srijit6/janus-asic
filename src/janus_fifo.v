@@ -1,0 +1,48 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+`default_nettype none
+
+// Synchronous FIFO. A write to a full FIFO and a read from an empty FIFO have no effect.
+module janus_fifo #(
+    parameter W = 10,
+    parameter L = 3
+) (
+    input  wire         clk,
+    input  wire         rst_n,
+    input  wire         flush,
+    input  wire         push,
+    input  wire [W-1:0] din,
+    input  wire         pop,
+    output wire [W-1:0] dout,
+    output wire         full,
+    output wire         empty,
+    output reg  [  L:0] count
+);
+  reg [W-1:0] mem[0:(1<<L)-1];
+  reg [L-1:0] rp, wp;
+  wire do_push = push & ~full;
+  wire do_pop = pop & ~empty;
+
+  assign full  = count[L];
+  assign empty = (count == 0);
+  assign dout  = mem[rp];
+
+  integer i;
+  always @(posedge clk or negedge rst_n)
+    if (!rst_n) begin
+      for (i = 0; i < (1 << L); i = i + 1) mem[i] <= {W{1'b0}};
+      rp <= 0;
+      wp <= 0;
+      count <= 0;
+    end else if (flush) begin
+      rp <= 0;
+      wp <= 0;
+      count <= 0;
+    end else begin
+      if (do_push) begin
+        mem[wp] <= din;
+        wp <= wp + 1'b1;
+      end
+      if (do_pop) rp <= rp + 1'b1;
+      count <= count + {{L{1'b0}}, do_push} - {{L{1'b0}}, do_pop};
+    end
+endmodule

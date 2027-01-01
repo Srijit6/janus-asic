@@ -131,7 +131,9 @@ has no maximum time. A referee does not wait.
 
 1. Each line of the program is always monitored, except after `z`.
 2. A change in an open window is permitted. An edge event accepts one change. A level event accepts more than one.
-3. Each other change is a violation.
+3. Each other change is a violation. But a change at most 7 cycles before an event of its line issues belongs to
+   that event. Thus a fast device can answer before the engine opens the next window. If the time of the change is
+   before the window of a level event, it is a STRAY change of the event before.
 4. An instruction that reads `SA`, `SB`, `K`, or parity waits until all timed level slots are closed.
    It does not wait for `max next` slots.
 5. A new event on a line waits until the slot of that line is closed.
@@ -142,7 +144,7 @@ has no maximum time. A referee does not wait.
 | EARLY | Change before `min - TOL` | `p - min` (negative) |
 | LATE | Edge after `max + TOL` | `p - max` (positive) |
 | MISSING | No edge at `max + TOL + T14` | `T14` |
-| STRAY | Change when no window is open | Cycles since the last window on that line closed (maximum 4095). 0 if an edge has the wrong direction. |
+| STRAY | Change when no window is open, also after rule 3 | Cycles since the last window on that line closed (maximum 4095). 0 if an edge has the wrong direction. |
 | VALUE | Wrong constant or parity at the close of a level slot | 0 |
 | CONTEND | This side released the line or drove it, and the bus has the other value | 0 |
 
@@ -190,7 +192,7 @@ The first data bit puts SDA at the necessary level. The choice then shows its me
 | `keep X` | X keeps its transmit word and starts it again later. The other roles store nothing. |
 | `mark n` | Store mark `n` in the receive FIFO, and pulse the trigger output. |
 | `cfg` | First instruction. Gives the idle owner, idle level, and mode of each line, the bit order, and the parity type. |
-| `halt` | Stop. The all-zero word is `halt`. |
+| `halt` | Wait until all timed level slots are closed. Then release all lines, turn the monitor off, and stop. The all-zero word is `halt`. |
 
 A branch condition is always data that was on the bus. There is no branch on a host register, a FIFO state,
 or a role. Thus both sides always take the same branch.
@@ -335,7 +337,7 @@ line SDA idle A high opendrain
 order msb
 
 idle:  A:  SDA fall       at low  min tLOW  max inf of t2 set t1 wait tx
-start: A:  SCL fall       at high min tHIGH max inf of t1 set t0
+start: A:  SCL fall       at high min tHIGH max inf of t1 set t0 wait tx
 addr:  A:  SDA = data     at dly  min T0    max tVD of t0
        A:  SCL rise       at low  min tLOW  max inf of t0 set t1
        A:  SCL fall       at high min tHIGH max inf of t1 set t0
@@ -437,7 +439,8 @@ The model in `sw/janus/model.py` obeys these rules. The RTL must agree on each c
    and the sample includes it.
 7. **Capture.** Each side captures one bit at most in each cycle. If two levels of one side close together, the
    lower line is first, and the other slot closes one cycle later.
-8. **Violations.** More than one line can have a violation in one cycle. The log stores them in line order.
+8. **Violations.** The log stores one record at most for each cycle. A completed edge is first, then the lowest line.
+   The log keeps the first 4 records until the host reads them. A counter continues to count.
 
 **Faults.** A fault selects one event address and one occurrence, and acts only when this engine owns the event:
 
@@ -446,7 +449,7 @@ The model in `sw/janus/model.py` obeys these rules. The RTL must agree on each c
 | shift | Adds a signed number of cycles to `at` |
 | flip | Inverts the driven value of a level |
 | missing | Does not drive. The saboteur continues as if the edge occurred at `at`. |
-| glitch | Inverts the line for 4 cycles, a given number of cycles after the drive |
+| glitch | Inverts the line for 4 cycles, a given number of cycles after the drive. It has no effect on a `z` event. `halt` cancels it. |
 
 An error in a data value inside its window is not a contract violation. Only constants and parity have a check.
 

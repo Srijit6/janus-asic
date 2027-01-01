@@ -26,6 +26,9 @@ jobs:
       - name: Model and assembler tests
         run: python -m pytest -q sw/tests
 
+      - name: Lockstep test of the RTL against the model
+        run: python test/lockstep/run.py 4 50
+
       - name: Run tests
         run: |
           cd test
