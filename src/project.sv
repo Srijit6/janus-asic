@@ -43,7 +43,12 @@ module tt_um_srijit6_janus (
       .trig_in(trig_s[3:2]), .pin_in(uio_in), .pin_out(uio_out), .pin_oe(uio_oe),
       .irq(irq), .running(running), .violated(violated), .mark(mark)
   );
-  assign uo_out = {mark, running, violated, irq, miso};
+  // The status outputs are registers: they have no short pulses that could start an instrument
+  reg [6:0] status;
+  always @(posedge clk or negedge rst_i)
+    if (!rst_i) status <= 7'd0;
+    else status <= {mark, running, violated, irq};
+  assign uo_out = {status, miso};
 
   wire _unused = &{ena, ui_in[7:5], 1'b0};
 endmodule

@@ -3,6 +3,7 @@ import pytest
 from janus.asm import assemble, AsmError
 from janus.isa import *
 from janus.model import Engine, Bus, A, B, REF
+from directed import CASES
 from util import *
 
 HEAD = """time at = 60 cycles
@@ -198,3 +199,15 @@ def test_loop_counter_has_8_bits():
     assert e.state != "HALT" and max(e.ctr) <= 255
     bus.step(100)
     assert e.state == "HALT"
+
+
+# ---- second review (2027-01-02): sw/tests/directed.py
+@pytest.mark.parametrize("c", CASES, ids=lambda c: c.name)
+def test_second_review(c):
+    e = c.engine()
+    bus = Bus([e], c.ext)
+    bus.wave = []
+    bus.step(c.cycles)
+    assert [r[:len(x)] for r, x in zip(e.log, c.log)] == c.log and len(e.log) == len(c.log), e.log
+    assert list(e.rx) == c.rx
+    assert c.check is None or c.check(e, bus), (e.t, e.oe)

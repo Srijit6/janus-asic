@@ -18,6 +18,7 @@ from janus.asm import assemble                                    # noqa: E402
 from janus.isa import *                                           # noqa: E402,F403
 from janus.model import Engine, Bus, Fault, A, B, REF             # noqa: E402
 from test_duality import generate                                 # noqa: E402
+from directed import CASES                                        # noqa: E402
 
 SEED = int(os.environ.get("SEED", 0))
 COUNT = int(os.environ.get("COUNT", 60))
@@ -195,6 +196,65 @@ async def protocols(dut):
                           note=f"{name} {role}")
             assert all(e.log == [] and e.state != "HALT" for e in es.values()), name
             dut._log.info("%s role %s: %d cycles are equal", name, role, cycles)
+
+
+@cocotb.test()
+async def directed(dut):
+    """The cases of the second review (sw/tests/directed.py)."""
+    h, bad = await setup(dut), []
+    for c in CASES:
+        await h.load(c.p.words, c.p.times)
+        clear()
+        try:
+            await compare(dut, h, c.engine(), [], c.cycles, ext=c.ext, note=c.name)
+        except AssertionError as e:
+            bad.append((c.name, str(e)[:200]))
+    assert not bad, bad
+
+
+@cocotb.test()
+async def random_data_lines(dut):
+    """Programs with data on two lines, and external devices that change these lines near the limits of the windows. Changes
+    before the slot, in its first cycle, and after it all occur. An edge often closes two data bits at the same time."""
+    h = await setup(dut)
+    for seed in range(SEED, SEED + COUNT):
+        rng = random.Random(seed ^ 0xDA7A)
+        own = ["A", rng.choice("AAB")]
+        src = ["line L0 idle %s low pushpull" % rng.choice(["A", "none"]), "line L1 idle %s high pushpull" % rng.choice([own[1], "none"]),
+               "line L2 idle A high pushpull", "start: A: L2 fall at T0 min T0 max inf of t0 set t0"]
+        times, up = {}, 1
+
+        def tm(lo, hi):
+            n = rng.randint(lo, hi)
+            times[f"x{n}"] = n
+            return f"x{n}"
+        pool = [tm(1, 60) for _ in range(10)]
+        cyc = lambda n: times[n]
+        for _ in range(rng.randint(4, 9)):
+            for l in rng.sample([0, 1], rng.randint(1, 2)):
+                lo, at, hi = sorted(rng.sample(pool, 3), key=cyc)
+                v = rng.choice(["data", "data", "data", "~data", "high", "low"])
+                src.append(f"{own[l]}: L{l} = {v} at {at} min {rng.choice([lo, 'T0'])} max {rng.choice([hi, 'next', 'next'])} of t0")
+            if rng.random() < 0.3:
+                src.append(f"quiet at {rng.choice(pool)} of t0")
+            src.append(f"A: L2 {['fall', 'rise'][up]} at {rng.choice(pool)} min T0 max inf of t0 set t0")
+            up ^= 1
+            src.append(rng.choice(["end A", "end B", f"br A.{rng.randint(0, 2)} == 1 -> start", f"A: L0 = par at {pool[0]} min T0 max {pool[0]} of t0", "mark 3"]))
+        src = [f"time {n} = {c} cycles" for n, c in times.items()] + src + ["jmp start"]
+        p = assemble("\n".join(src), grace="20 cycles")
+        ext = {}
+        for l in range(3):
+            c, v, seq = rng.randint(8, 30), rng.getrandbits(1) if l < 2 else 1, {}
+            while c < 1000:
+                v ^= 1
+                seq[c] = v
+                c += rng.choice([rng.randint(1, 8), rng.randint(5, 60)]) if l < 2 else rng.randint(6, 70)
+            ext[l] = (lambda seq, s: lambda c: s.__setitem__(0, seq.get(c, s[0])) or s[0])(seq, [1])
+        await h.load(p.words, p.times)
+        clear()
+        twin = Engine(p.words, p.times, role=REF, name=REF, tol=rng.choice([0, 0, 2]), fifo=8)
+        ops = lambda tw: ("rx",) if len(tw.rx) > 3 else ("log",) if tw.log else None
+        await compare(dut, h, twin, [], 900, ext=ext, host_ops=ops, note=f"data lines seed {seed}")
 
 
 async def self_test(dut, h, p, twins, cycles, note):

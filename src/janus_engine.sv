@@ -175,6 +175,12 @@ module janus_engine (
   // ---------------------------------------------------------------- slot arithmetic
   wire [3:0] lvl = s2;
   wire [3:0] chg = s2 ^ prev;
+  // Age of the change that a slot examines. A second change in the first cycle of a slot replaces the held change.
+  reg [3:0][2:0] age;
+  always @* begin : change_age
+    integer a;
+    for (a = 0; a < 4; a = a + 1) age[a] = chg[a] ? 3'd0 : page[a];
+  end
   reg [3:0][19:0] tr;  // anchor timer of the slot
   always @* begin : slot_time
     integer a;
@@ -368,7 +374,7 @@ module janus_engine (
     captured = 2'b00;
     close = 1'b0;
     busy0 = sb;
-    timed_level = |(sb & s_level & ~s_next);
+    timed_level = |(sb & s_level & (~s_next | s_force));  // `s_force`: the last bit is not in `cap` yet
     set_pending = 1'b0;
     for (l = 0; l < 4; l = l + 1)
       if (sb[l] && s_level[l] && s_set[l] != 0 && (s_set[l] - 2'd1 == i_ref || s_set[l] == i_set)) set_pending = 1'b1;
@@ -416,13 +422,14 @@ module janus_engine (
             done_anchor = slot_anchor[l];
           end
         end else if ((chg[l] || pend[l]) && (!s_vk[l] || lvl[l] == s_v[l])) begin
+          if (chg[l] && pend[l] && old_v) violation_at(l[1:0], C_STRAY, {3'd0, old_err}, old_pc);
           if (self_check || !s_mine[l]) begin
             if (is_early[l]) violation_time(l[1:0], 1'b0);
             else if (!s_inf[l] && is_late[l]) violation_time(l[1:0], 1'b1);
           end
           done = 1'b1;
           done_line = l[1:0];
-          done_anchor = 20'd3 + {17'd0, page[l]};
+          done_anchor = 20'd3 + {17'd0, age[l]};
           if (!s_driven_n[l] && !s_alt[l] && !s_skip[l]) begin  // the other side was first: join now
             if (s_set_act[l]) begin
               oe_n[l]  = od[l] ? ~s_dv[l] : 1'b1;
@@ -437,7 +444,7 @@ module janus_engine (
         end else if (s_skip[l] && s_driven_n[l]) begin
           done = 1'b1;
           done_line = l[1:0];
-          done_anchor = 20'd1;
+          done_anchor = 20'd0;
         end else if (!s_inf[l] && (is_gone[l] || is_sat[l])) begin
           if (s_alt[l]) begin  // this alternative cannot occur now
             sb_n[l] = 1'b0;
@@ -455,7 +462,7 @@ module janus_engine (
     for (l = 0; l < 4; l = l + 1) begin
       pend_n[l] = 1'b0;
       if (busy0[l] && s_level[l]) begin
-        if (pend[l] && is_early[l] && old_v) violation_at(l[1:0], C_STRAY, {3'd0, old_err}, old_pc);
+        if (pend[l] && (chg[l] || is_early[l]) && old_v) violation_at(l[1:0], C_STRAY, {3'd0, old_err}, old_pc);
         if (chg[l] && is_early[l] && (self_check || !s_mine[l])) violation_time(l[1:0], 1'b0);
         if ((chg[l] || pend[l]) && !s_next[l] && is_late[l] && (self_check || !s_mine[l]))
           violation_time(l[1:0], 1'b1);
@@ -585,7 +592,7 @@ module janus_engine (
             pc_n = pc + 7'd1;
             if (op == OP_EDGE || (is_alt && i_last)) state_n = S_WAIT;
             if (is_alt) alt_i_n = alt_i + 2'd1;
-            arm = !(is_alt && !i_quiet && i_value[0] == (lvl[i_line] ^ pend_n[i_line]));
+            arm = !(is_alt && !i_quiet && i_value[0] == lvl[i_line] && !pend_n[i_line]);
           end
         end
       endcase
@@ -596,6 +603,7 @@ module janus_engine (
       sb_n[i_line] = 1'b1;
       if (i_mack && role_owner && mack_miss) begin  // a muted engine drives nothing
         oe_n = 4'd0;
+        gl_on_n = 1'b0;
         s_driven_n = s_driven_n | sb_n;
       end
       s_driven_n[i_line] = 1'b0;
@@ -618,7 +626,7 @@ module janus_engine (
       end
       if (!i_mine && !i_quiet && oe[i_line] && !od[i_line]) oe_n[i_line] = 1'b0;
       // Pull a low open-drain line early, or hold it low for a joint rise
-      if (act_set && od[i_line] && !lvl[i_line] && !f_skip &&
+      if (act_set && !is_alt && od[i_line] && !lvl[i_line] && !f_skip &&
           (!i_dv || (i_owner == OWN_AB && op == OP_EDGE)))
         oe_n[i_line] = 1'b1;
     end
@@ -782,8 +790,9 @@ module janus_engine (
   // An instruction does not arm a slot in the cycle that sets its anchor. Thus the timer of a new slot only counts.
   wire [19:0] t_arm = i_ref == 2'd0 ? t_inc[0] : i_ref == 2'd1 ? t_inc[1] : t_inc[2];
   wire [2:0] pg_arm = chg[i_line] ? 3'd1 : page[i_line] + 3'd1;
-  wire [5:0] c_arm = compare(t_arm, page_n[i_line] != 3'd0, pg_arm, x_fat ? x_fault : x_at, x_min, x_max, tol,
+  wire [5:0] c_arm = compare(t_arm, page_n[i_line] != 3'd0 && s1[i_line] == s2[i_line], pg_arm, x_fat ? x_fault : x_at, x_min, x_max, tol,
                              gone_limit);
+  // `s1 != s2` tells that the next cycle has a new change, and its age is 0.
   // Only a new slot can have a held change: a slot that is open examines each change in the cycle of the change.
   reg [3:0][5:0] c_n;
   integer c;
@@ -852,7 +861,7 @@ module janus_engine (
 
   // ---------------------------------------------------------------- violation log and read port
   // One subtraction for all lines: only the first violation of a cycle is stored
-  wire [21:0] v_diff = {2'b00, tr[v_line]} - 22'd2 - {19'd0, page[v_line]} - {2'b00, v_late ? s_max[v_line] : s_min[v_line]};
+  wire [21:0] v_diff = {2'b00, tr[v_line]} - 22'd2 - {19'd0, age[v_line]} - {2'b00, v_late ? s_max[v_line] : s_min[v_line]};
   wire [27:0] log_word;
   wire log_full, log_empty;
   wire [2:0] log_count;

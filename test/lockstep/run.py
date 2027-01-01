@@ -21,7 +21,7 @@ def shard(i):
     d = build / f"shard{i}"
     d.mkdir(exist_ok=True)
     r, log = copy.deepcopy(runner), d / "log.txt"
-    tests = None if i == 0 else ["random_contracts", "random_instructions", "random_loopback"]     # the protocols do not use the seed
+    tests = None if i == 0 else ["random_contracts", "random_instructions", "random_loopback", "random_data_lines"]     # the protocols do not use the seed
     xml = r.test(hdl_toplevel="janus_core", test_module="test_lockstep", test_dir=HERE, build_dir=build,
                  results_xml=str(d / "results.xml"), testcase=tests, log_file=log,
                  extra_env={"SEED": str(first + i * count), "COUNT": str(count)})

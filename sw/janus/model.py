@@ -100,8 +100,9 @@ class Engine:
         lvl, chg = list(self.s2), [a != b for a, b in zip(self.s2, self.prev)]
         was_busy = [s.busy for s in self.slot]
         was_state = self.state
-        was_pend, page = list(self.pend), list(self.page)
-        timed_level = any(s.busy and s.kind == LEVEL and not s.next for s in self.slot)
+        # A second change in the first cycle of a slot: the slot examines it, and the held change is a stray change
+        was_pend, page = list(self.pend), [0 if c else a for c, a in zip(chg, self.page)]
+        timed_level = any(s.busy and s.kind == LEVEL and (not s.next or s.force) for s in self.slot)
         pending = {s.set for s in self.slot if s.busy and s.kind == LEVEL and s.set}
         tx_ok, rx_ok = bool(self.tx), len(self.rx) < self.fifo
         oe, val = list(self.oe), list(self.val)
@@ -139,6 +140,8 @@ class Engine:
             if (chg[l] or was_pend[l]) and (s.v is None or lvl[l] == s.v):
                 p -= page[l]
                 self.pend[l] = False
+                if chg[l] and was_pend[l] and self.old:
+                    self.violation(self.old[0], l, STRAY, self.old[1])
                 if self.checks(s):
                     if p + self.tol < s.min:
                         self.violation(s.pc, l, EARLY, p - s.min)
@@ -154,7 +157,7 @@ class Engine:
                     self._capture(s.capture, lvl[l])
                     captured.add(s.capture)
             elif s.skip and s.driven and s.kind != LEVEL:
-                done = (l, s, 1)                # fault "missing": go on without the edge
+                done = (l, s, 0)                # fault "missing": go on without the edge
             elif not s.inf and (p > s.max + self.tol + self.T[T_GRACE] or sat):
                 if s.kind == ALT:               # this alternative cannot occur now
                     s.busy, s.age = False, 0
@@ -168,7 +171,7 @@ class Engine:
                 p = t0[s.ref] - SYNC
                 if was_pend[l]:
                     self.pend[l] = False
-                    if p - page[l] + self.tol < s.min and self.old:
+                    if (chg[l] or p - page[l] + self.tol < s.min) and self.old:
                         self.violation(self.old[0], l, STRAY, self.old[1])
                 if chg[l] and p - page[l] + self.tol < s.min and self.checks(s):
                     self.violation(s.pc, l, EARLY, p - page[l] - s.min)
@@ -203,9 +206,9 @@ class Engine:
             elif was_pend[l]:
                 if chg[l] and self.free[l]:
                     self.page[l] = 0            # after `z`, only the last change is important
-                elif chg[l] or page[l] == HOLD: # a second change, or no event for this line
+                elif chg[l] or self.page[l] == HOLD: # a second change, or no event for this line
                     if not self.free[l]:
-                        self.violation(s.pc, l, STRAY, s.age + 1 - page[l])
+                        self.violation(s.pc, l, STRAY, s.age + 1 - self.page[l])
                     self.pend[l] = False
             elif chg[l] and was_state in ("RUN", "WAIT"):
                 self.pend[l], self.page[l] = True, 0
@@ -371,7 +374,7 @@ class Engine:
     def _arm(self, d, l, lvl, rx_ok, oe):
         s = self.slot[l]
         op, owner = d["op"], d["owner"]
-        if op == ALT and not d["quiet"] and d["value"] == lvl[l] ^ self.pend[l]:
+        if op == ALT and not d["quiet"] and d["value"] == lvl[l] and not self.pend[l]:
             return                              # cannot occur
         if self.pend[l]:
             self.old = None if self.free[l] else (s.pc, s.age + 1 - self.page[l])
@@ -411,7 +414,7 @@ class Engine:
                     self.mute = bool((c ^ self.match) & self.mask)
                     mine = not self.mute
                     if self.mute:
-                        oe[:] = [0] * 4         # it drives nothing from now
+                        oe[:], self.glitch = [0] * 4, None      # it drives nothing from now
                         for x in self.slot:
                             x.driven = x.driven or x.busy
                 v = 0 if rx_ok else 1
@@ -426,7 +429,7 @@ class Engine:
             if f and f.pc == self.pc:
                 if f.seen == f.count:
                     if f.kind == "shift":
-                        s.at = max(0, s.at + f.arg)
+                        s.at = min(max(0, s.at + f.arg), TIMER_MAX)
                     elif f.kind == "flip" and op == LEVEL and v is not None:
                         drive_v = v ^ 1
                     elif f.kind == "missing":
@@ -443,7 +446,7 @@ class Engine:
             if s.v is not None:
                 s.v = drive_v if op == LEVEL else s.v
             s.dv = drive_v
-            if self.od[l] and lvl[l] == 0 and not s.skip:
+            if self.od[l] and lvl[l] == 0 and not s.skip and op != ALT:
                 hold = drive_v == 0 or (owner == OWN_AB and op == EDGE and drive_v == 1)
                 if hold:
                     oe[l] = 1

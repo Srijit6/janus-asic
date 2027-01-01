@@ -1,5 +1,9 @@
 """Encoding constants from docs/ISA.md section 8."""
-from functools import lru_cache
+try:
+    from functools import lru_cache
+except ImportError:                     # MicroPython on the demo board
+    def lru_cache(maxsize=None):
+        return lambda f: f
 
 HALT, EDGE, LEVEL, ALT, LOOP, BR, WORD, CFG = range(8)
 OWN_A, OWN_B, OWN_AB, OWN_NONE = range(4)

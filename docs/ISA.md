@@ -59,7 +59,7 @@ output register. Pad delay and the phase of an external edge are not known. `TOL
 
 **Tolerance.** `TOL` is a host register of 8 bits. The checker accepts a pin time `p` if
 `min - TOL <= p <= max + TOL`. `TOL` never changes the time of a driven edge.
-Write `TOL` and the time table when the engine is halted. If the engine operates, a new `TOL` or `grace` has an effect
+Write `TOL` and the time table when the engine is halted, and not in a cycle in which a trigger can start it. If the engine operates, a new `TOL` or `grace` has an effect
 one cycle later than a new value of other registers.
 
 **Shortest spacing.** An engine needs 5 cycles between an edge that it sees and the edge that it then drives.
@@ -148,8 +148,11 @@ A choice also waits for the host: its owner does not drive an alternative until 
    before the window of a level event, it is a STRAY change of the event before.
    After `z`, an early change is not a violation, but the next event of the line can use it in the same way.
    The 7 cycles start in the cycle in which the engine sees the change.
+   If a second change occurs before the event can examine the first one, the event examines only the second change.
+   The first change is then a STRAY change, but not after `z` or on a line that had no idle owner.
 4. An instruction that reads `SA`, `SB`, `K`, or parity waits until all timed level slots are closed.
-   It does not wait for `max next` slots.
+   It does not wait for `max next` slots. But if a `max next` slot has still to store its bit (section 11, rule 7),
+   the instruction waits for it.
 5. A new event on a line waits until the slot of that line is closed.
 6. An instruction that uses or sets an anchor waits if a level event has still to set that anchor.
 
@@ -185,7 +188,10 @@ choice A:
 - The owner drives the alternative whose number is equal to the **tag** of its current transmit word.
 - Each side, and the owner also, branches on the first alternative that it **sees**.
 - An alternative to the present level of its line cannot occur. The engine does not arm it.
-  Thus `SDA rise` and `SDA fall` can be in one group.
+  Thus `SDA rise` and `SDA fall` can be in one group. If a change to the present level is held (section 5, rule 3),
+  the engine arms this alternative, and the change completes it.
+- An alternative does not join an edge of a different device: if the owner did not drive the edge, it does not
+  pull the line after the choice completes.
 - An alternative expires at `max + TOL + T14`. If no alternative can occur, the engine records MISSING with the
   address of the last alternative, and continues with the instruction after the group.
 - If a tag selects no alternative and a `max` is `inf`, the owner waits until the other side makes an edge or the
@@ -467,10 +473,10 @@ The model in `sw/janus/model.py` obeys these rules. The RTL must agree on each c
 
 | Fault | Effect |
 |---|---|
-| shift | Adds a signed number of cycles to `at`. If a level window closes before the new time, the engine does not drive this value. |
+| shift | Adds a signed number of cycles to `at`. The result stays between 0 and the maximum of the timer. If a level window closes before the new time, the engine does not drive this value. |
 | flip | Inverts the driven value of a level |
-| missing | Does not drive. The saboteur continues as if the edge occurred at `at`. |
-| glitch | Inverts the line for 4 cycles, a given number of cycles after the drive. It has no effect on a `z` event. `halt` cancels it. |
+| missing | Does not drive. The saboteur continues as if the edge occurred at `at`, and the anchor has this time. |
+| glitch | Inverts the line for 4 cycles, a given number of cycles after the drive. It has no effect on a `z` event. `halt` and the mute condition cancel it. |
 
 An error in a data value inside its window is not a contract violation. Only constants and parity have a check.
 

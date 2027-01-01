@@ -61,7 +61,7 @@
       wire signed [25:0] GR = $signed({6'd0, grace});
       wire signed [25:0] AT = $signed({6'd0, s_fat[q] ? fault_at : s_at[q]});
       wire signed [25:0] now = T - 26'sd2;  // pin time of this cycle
-      wire signed [25:0] pin = now - $signed({23'd0, page[q]});  // pin time of the change
+      wire signed [25:0] pin = chg[q] ? now : now - $signed({23'd0, page[q]});  // pin time of the change: a new change has the age 0
       wire seen = chg[q] | pend[q];
       wire inside = pin >= MIN - TOL && (s_inf[q] || s_next[q] || pin <= MAX + TOL);
       wire checked = self_check || !s_mine[q];
@@ -134,10 +134,14 @@
           p7_edge: assert (inside || vio);
           p8_edge: assert (!inside || !(vio && v_line == q && (v_cause == C_EARLY || v_cause == C_LATE || v_cause == C_MISSING) && v_pc == s_pc[q]) );
         end
-        if (sb[q] && s_level[q] && chg[q] && !pend[q] && checked) begin
+        if (sb[q] && s_level[q] && chg[q] && checked) begin
           p7_level: assert (inside || vio);
-          p8_level: assert (!inside || !(vio && v_line == q && (v_cause == C_EARLY || v_cause == C_LATE || v_cause == C_STRAY)));
+          p8_level: assert (!inside || !(vio && v_line == q && (v_cause == C_EARLY || v_cause == C_LATE || (v_cause == C_STRAY && !pend[q]))));
         end
+        // A held change that is too early for the event is a stray change, if the line was not free. If a second change
+        // occurs in the first cycle of the slot, the first change is always a stray change.
+        if (sb[q] && s_level[q] && pend[q] && old_v && (chg[q] || !inside) && checked) p7_old: assert (vio);
+        if (sb[q] && !s_level[q] && !s_quiet[q] && !s_alt[q] && !s_skip[q] && chg[q] && pend[q] && old_v) p7_two: assert (vio);
         if (sb[q] && !s_level[q] && !s_quiet[q] && chg[q] && !match && !done) p7_wrong: assert (vio);
       end
       // P7. A change with no window: an event must accept it in 7 cycles, or it sets a violation.

@@ -1,6 +1,6 @@
 """Host driver for the Janus register port. `port` gives two coroutines: xfer(bytes) -> bytes, and nothing else.
 
-The same class operates with the cocotb port in test/test.py. A port for the RP2350 on the demo board has the same API.
+The same class operates with the cocotb port in test/test.py. rp2350.py has the port for the demo board.
 """
 from .isa import time_encode
 

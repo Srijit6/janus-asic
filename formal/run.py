@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run all proofs in parallel: run.py [jobs] [task name prefixes...]. It needs yosys, sby, and yices (OSS CAD Suite)."""
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,5 +27,7 @@ def run(w):
 
 with ThreadPoolExecutor(jobs) as pool:
     ok = list(pool.map(run, work))
-print(f"{sum(ok)} of {len(ok)} proofs pass. Logs: {out}")
+if all(ok):
+    shutil.rmtree(out)
+print(f"{sum(ok)} of {len(ok)} proofs pass.{'' if all(ok) else f' Logs: {out}'}")
 sys.exit(not all(ok))
