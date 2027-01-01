@@ -1,0 +1,22 @@
+# Janus
+
+Protocol emulator ASIC for the Jane Street competition (Tiny Tapeout, IHP CMOS5L, 8x4 tiles, 60 MHz).
+Start each session from `docs/STATUS.md`. The semantics are in `docs/ISA.md`. Reasons are in `docs/DECISIONS.md`.
+
+## Commands
+
+- RTL test: `cd test && make clean && make && python3 -m cocotb_tools.check_results results.xml`
+- GDS, precheck, gate-level test: push to GitHub, then `gh run list -b dev`
+
+## Rules
+
+- Write documents in ASD-STE100 Simplified Technical English style.
+- Write the test before the RTL. Do not make a test weaker to get a pass.
+- Show only results that a command in this repository can reproduce. Identify simulated results as simulated.
+- RTL: one clock domain, reset all state with `rst_n`, no `initial` blocks, two-stage synchronizers.
+- Ask the user before you make the repository public, submit, delete a tag, rewrite history, or spend money.
+- Do not write the email address of the user in the repository.
+
+## Current gate
+
+See `docs/STATUS.md`.

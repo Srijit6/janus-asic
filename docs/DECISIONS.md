@@ -1,0 +1,25 @@
+# Decisions
+
+| No. | Date | Decision | Reason |
+|---|---|---|---|
+| 1 | 2027-01-01 | Work on branch `dev`. | `main` stays at a known state. CI runs on each branch. |
+| 2 | 2027-01-01 | Run GDS in CI, and only when layout inputs change. | The computer has 8 GB RAM, and WSL has 3.7 GB. CI minutes for a private repository are limited. |
+| 3 | 2027-01-01 | Skip the 3D viewer job while the repository is private. | It needs GitHub Pages. It is not part of precheck. |
+| 4 | 2027-01-01 | Clock period 16.6 ns in `src/config.json`. | It is slightly stricter than 60 MHz (16.67 ns). |
+| 5 | 2027-01-01 | Events have a contract window (`min`, `max`) and a separate drive time (`at`). | A UART sender must drive at the center of a tolerance window. A margin sweep moves `at` only. |
+| 6 | 2027-01-01 | Times are in a table, not in instructions. | The host can change speed without a new program. An instruction fits in 32 bits, which is also an SRAM width. |
+| 7 | 2027-01-01 | Edge events wait; level events do not. | UART bits can have no edge, and SPI windows overlap. |
+| 8 | 2027-01-01 | The transmit word has a 2-bit tag that selects the choice. | I2C must set SDA before the choice can be seen. The first data bit does this without a special case. |
+| 9 | 2027-01-01 | `AB` events for open-drain lines. | They give clock stretching for a Janus target without a special case. |
+| 10 | 2027-01-01 | The engines share one program memory with two read ports. | Loopback uses one copy of a program in both engines. |
+| 11 | 2027-01-01 | 10 Mbit Ethernet is not a target for the contract engine. | Half a bit is 3 cycles at 60 MHz. This is less than one edge-to-edge time. |
+
+## Checked facts
+
+- The competition post and the Tiny Tapeout page agree with section 2 of the project prompt (read on 2027-01-01).
+- A driven bidirectional pin can be read back. The IHP pad model connects `p2c` to the pad at all times. The
+  Tiny Tapeout multiplexer passes `uio_in` to the design, and its formal harness `formal/tt_um_formal.v`
+  asserts `uio_in == (uio_out & uio_oe)`.
+- The 8x4 die area is 1724.16 x 710.64 um (`tile_sizes.yaml` in tt-support-tools).
+- The SRAM example has open issues 3 and 4: the IR-drop report fails (PSM-0069) with LibreLane 3.1.0rc1.
+  This is a risk for the SRAM stretch function.
