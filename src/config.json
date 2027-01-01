@@ -13,7 +13,7 @@
 
   "//": "PL_TARGET_DENSITY_PCT - You can increase this if Global Placement fails with error GPL-0302.",
   "//": "Users have reported that values up to 80 worked well for them.",
-  "PL_TARGET_DENSITY_PCT": 50,
+  "PL_TARGET_DENSITY_PCT": 55,
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
@@ -25,7 +25,7 @@
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
   "//": "DELAY 3 closes the timing at all corners with the settings below. The default (DELAY 4) adds more buffers.",
-  "SYNTH_STRATEGY": "DELAY 3",
+  "SYNTH_STRATEGY": "AREA 0",
 
   "//": "Wire load (pF/um) and resistance (kOhm/um) for estimates before routing. The PDK gives no values, and the",
   "//": "values of the technology LEF are 1.8 times less than the extracted load of our layouts. See docs/PPA.md.",
@@ -47,6 +47,7 @@
   "//": "These gates are weak, and have no stronger size. One of them with a long wire had a delay of 1 to 2.5 ns.",
   "EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_nor4_1", "sg13cmos5l_nor4_2", "sg13cmos5l_nor3_1", "sg13cmos5l_a221oi_1", "sg13cmos5l_nand4_1"],
 
+  "RUN_MAGIC_DRC": 1,
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
 
