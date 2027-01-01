@@ -1,4 +1,4 @@
-"""Cycle-by-cycle comparison of janus_core (one engine) with the Python model.
+"""Cycle-by-cycle comparison of janus_core with the Python model.
 
 The device under test has one role. Model engines have the other roles on the same bus. A model twin of the
 device gives the expected registers and pins. They are compared in each clock cycle.
@@ -76,8 +76,8 @@ def config(e):
             | sum(p << 5 + 3 * i for i, p in enumerate(e.pins)) | e.tol << 17)
 
 
-def internal(dut):
-    u = dut.g_eng[0].g_on.u_engine
+def internal(dut, e=0):
+    u = dut.g_eng[e].g_on.u_engine
     return dict(state=u.state, pc=u.pc, t=u.t, cap=u.cap, par=u.par, k=u.k, ctr=u.ctr, ptr=u.ptr, mute=u.mute,
                 sb=u.sb, free=u.free, nviol=u.nviol, tx=u.tx_count, rx=u.rx_count, under=u.underflow,
                 over=u.overflow, pend=u.pend, void=u.void_w)
@@ -195,6 +195,55 @@ async def protocols(dut):
                           note=f"{name} {role}")
             assert all(e.log == [] and e.state != "HALT" for e in es.values()), name
             dut._log.info("%s role %s: %d cycles are equal", name, role, cycles)
+
+
+async def self_test(dut, h, p, twins, cycles, note):
+    """Loopback: both engines of the device run one copy of the program, and both are compared with the model."""
+    await h.write(0xC0, 0b11100)
+    for i, tw in enumerate(twins):
+        b, f = ENG + 32 * i, tw.fault
+        for n in range(1, 15):
+            await h.write(b + n, p.times[n])
+        await h.write(b, config(tw))
+        await h.write(b + 15, tw.pc | tw.recover << 7)
+        await h.write(b + 16, tw.match | tw.mask << 8)
+        await h.write(b + 17, (KINDS[f.kind] | f.pc << 3 | f.count << 10) if f else 0)
+        await h.write(b + 18, f.arg & 0xFFFF if f else 0)
+        for t, d in tw.tx:
+            await h.write(b + 19, t << 8 | d)
+    bus, sig = Bus(twins), [internal(dut, i) for i in (0, 1)]
+    await h.write(0xC0, 0b10011)                    # both engines start in the same cycle
+    for c in range(cycles):
+        for i, tw in enumerate(twins):
+            exp = expected(tw)
+            got = {n: int(s.value) for n, s in sig[i].items()}
+            assert got == exp, (note, "engine", i, "cycle", c, {n: (got[n], exp[n]) for n in exp if got[n] != exp[n]})
+        assert int(dut.pin_oe.value) == 0, (note, "cycle", c, "a pin is driven in loopback")
+        dut.pin_in.value = random.getrandbits(8)    # the pins must have no effect
+        bus.step()
+        await FallingEdge(dut.clk)
+    return bus
+
+
+@cocotb.test()
+async def random_loopback(dut):
+    """The same random programs on both engines of the device. Without a fault, both logs must stay empty."""
+    h = await setup(dut)
+    for seed in range(SEED, SEED + COUNT):
+        rng = random.Random(seed ^ 0x10095)
+        src, faults = generate(rng)
+        p = assemble(src, grace="200 cycles")
+        for i, w in enumerate(p.words):
+            await h.write(i, w)
+        f = rng.choice(faults)
+        fault = Fault(rng.choice(list(KINDS)), f[0], 0, rng.randint(0, 120)) if rng.random() < 0.5 else None
+        who = rng.choice([A, B])
+        twins = [Engine(p.words, p.times, role=r, name=r, fault=fault if r == who else None, fifo=8) for r in (A, B)]
+        for tw in twins:
+            for _ in range(8):
+                tw.send(rng.randrange(256))
+        await self_test(dut, h, p, twins, 1000, f"loopback seed {seed}")
+        assert fault or not any(tw.log for tw in twins), seed
 
 
 @cocotb.test()

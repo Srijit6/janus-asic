@@ -14,14 +14,14 @@ shards, count, first = [int(x) for x in sys.argv[1:] + ["6", "60", "0"][len(sys.
 build = HERE / "sim_build"
 runner = get_runner("icarus")
 runner.build(sources=[SRC / f for f in ("janus_core.sv", "janus_engine.sv", "janus_fifo.v", "janus_store.sv")], hdl_toplevel="janus_core",
-             build_dir=build, build_args=["-g2012", "-DJANUS_SIM"], timescale=("1ns", "1ps"), always=True)
+             build_dir=build, build_args=["-g2012", "-DJANUS_SIM"], parameters={"NENG": 2}, timescale=("1ns", "1ps"), always=True)
 
 
 def shard(i):
     d = build / f"shard{i}"
     d.mkdir(exist_ok=True)
     r, log = copy.deepcopy(runner), d / "log.txt"
-    tests = None if i == 0 else ["random_contracts", "random_instructions"]     # the protocols do not use the seed
+    tests = None if i == 0 else ["random_contracts", "random_instructions", "random_loopback"]     # the protocols do not use the seed
     xml = r.test(hdl_toplevel="janus_core", test_module="test_lockstep", test_dir=HERE, build_dir=build,
                  results_xml=str(d / "results.xml"), testcase=tests, log_file=log,
                  extra_env={"SEED": str(first + i * count), "COUNT": str(count)})
