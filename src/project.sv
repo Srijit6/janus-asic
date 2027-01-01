@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 `default_nettype none
-`define JANUS_ENGINES 1
+`define JANUS_ENGINES 2
 
 module tt_um_srijit6_janus (
     input  wire [7:0] ui_in,    // Dedicated inputs

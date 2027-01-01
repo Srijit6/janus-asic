@@ -325,3 +325,101 @@ async def test_poll_does_not_lose_a_word(dut):
         assert [first >> 31, second >> 31] in ([1, 0], [0, 1]), (gap, hex(first), hex(second))
         early, late = early + (first >> 31), late + (second >> 31)
     assert early > 2 and late > 2, "the sweep must include the time of the read"
+
+
+# ---------------------------------------------------------------- loopback self-test: engine 0 is A, engine 1 is B
+
+async def self_test(dut, name, defs, a, b, wait, match=0, mask=0, fault=None, tol=0):
+    """Run one program as A and as B in the chip. Nothing is connected to the pins, and the pins must stay released."""
+    chip, pads = await start(dut)
+    p = program(name, **defs)
+    await chip.control(stop=3, loopback=True)
+    await chip.load(p)
+    await chip.setup(0, p, H.A, tol=tol)
+    await chip.setup(1, p, H.B, tol=tol, match=match, mask=mask)
+    await chip.fault(0, *(fault or ("none",)))
+    await chip.fault(1, "none")
+    for e, words in ((0, a), (1, b)):
+        if words:
+            await chip.send(e, *words)
+    driven = []
+
+    async def watch():
+        while True:
+            await FallingEdge(dut.clk)
+            driven.append(int(dut.uio_oe.value))
+    t = cocotb.start_soon(watch())
+    await chip.control(start=3)                     # both engines start in the same cycle
+    await ClockCycles(dut.clk, wait)
+    t.cancel()
+    assert not any(driven), "a pin was driven in loopback"
+    return p, chip, [await chip.receive(e) for e in (0, 1)], [await chip.log(e) for e in (0, 1)]
+
+
+@cocotb.test()
+async def test_loopback_uart(dut):
+    _, _, rx, log = await self_test(dut, "uart", dict(bit="40 cycles"), [(0, 0x4A), (0, 0), (0, 0xFF)], [], 1400)
+    assert rx == [[], [(0, 0x4A), (0, 0), (0, 0xFF)]] and log == [[], []]
+
+
+@cocotb.test()
+async def test_loopback_spi(dut):
+    defs = dict(half="200ns", halfm="150ns", valid="120ns", dly="50ns", gap="300ns")
+    for cpha in (0, 1):
+        for lead in ("rise", "fall"):
+            _, _, rx, log = await self_test(dut, f"spi_cpha{cpha}", dict(defs, lead=lead), [(0, 0x9F), (0, 0x31), (1, 0)],
+                                            [(0, 0x5C), (0, 0xE7), (0, 0xFF)], 700)
+            assert rx == [[(1, 0x5C), (1, 0xE7), (2, 1)], [(0, 0x9F), (0, 0x31), (2, 1)]], (cpha, lead, rx)
+            assert log == [[], []], (cpha, lead, log)
+
+
+@cocotb.test()
+async def test_loopback_i2c(dut):
+    """Write, repeated start, read, NACK, and stop. B stretches the clock while it waits for its host."""
+    a = [(0, 0xA0), (0, 0x10), (2, 0xFF), (0, 0xA1), (0, 0x00), (0, 0xFF), (1, 0x00)]
+    _, _, rx, log = await self_test(dut, "i2c", I2C_FAST, a, [(0, 0xC3), (0, 0x5E)], 11000, match=0xA0, mask=0xFE)
+    assert rx == [[(2, 2), (1, 0xC3), (1, 0x5E), (2, 1)], [(0, 0xA0), (0, 0x10), (2, 2), (0, 0xA1), (2, 1)]], rx
+    assert log == [[], []], log
+
+
+@cocotb.test()
+async def test_loopback_finds_a_fault(dut):
+    """The self-test must also fail when it must: A sends data bit 3 early by 15 cycles, and B gives the exact error."""
+    p, _, rx, log = await self_test(dut, "uart", dict(bit="40 cycles"), [(0, 0x55)], [], 600, fault=("shift", 2, 3, -15))
+    assert rx[1] == [(0, 0x55)] and log == [[], [(2, 0, "EARLY", 25 - 30)]], log
+
+
+@cocotb.test()
+async def test_two_contracts_at_the_same_time(dut):
+    """Loopback is off. Engine 0 sends on pin 0 and engine 1 sends on pin 5, and each one keeps its time."""
+    chip, pads = await start(dut)
+    p = program("uart", bit="40 cycles")
+    await prepare(chip, p)
+    await chip.setup(1, p, H.A, pins=(5, 6, 7, 4))
+    await chip.fault(1, "none")
+    await chip.send(0, (0, 0x4A), (0, 0x81))
+    await chip.send(1, (0, 0xB5))
+    wave = []
+
+    async def watch():
+        while True:
+            await FallingEdge(dut.clk)
+            wave.append((pads.level[0], pads.level[5]))
+    t = cocotb.start_soon(watch())
+    await chip.control(start=1)
+    await chip.control(start=2)
+    await ClockCycles(dut.clk, 900)
+    t.cancel()
+
+    def decode(w):
+        out, i = [], 1
+        while i < len(w):
+            if w[i - 1] and not w[i]:
+                b = [w[i + 20 + 40 * n] for n in range(10)]
+                assert b[9] == 1
+                out.append(sum(v << n for n, v in enumerate(b[1:9])))
+                i += 380
+            i += 1
+        return out
+    assert [decode([x[n] for x in wave]) for n in (0, 1)] == [[0x4A, 0x81], [0xB5]]
+    assert await chip.log(0) == [] and await chip.log(1) == [] and pads.fights == 0
