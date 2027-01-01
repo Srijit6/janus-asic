@@ -59,6 +59,8 @@ output register. Pad delay and the phase of an external edge are not known. `TOL
 
 **Tolerance.** `TOL` is a host register of 8 bits. The checker accepts a pin time `p` if
 `min - TOL <= p <= max + TOL`. `TOL` never changes the time of a driven edge.
+Write `TOL` and the time table when the engine is halted. If the engine operates, a new `TOL` or `grace` has an effect
+one cycle later than a new value of other registers.
 
 **Shortest spacing.** An engine needs 5 cycles between an edge that it sees and the edge that it then drives.
 Each other instruction between the two events adds one cycle. The RTL and the model agree on these numbers.
