@@ -1,6 +1,6 @@
 # Janus instruction set
 
-Status: **draft 1, for user review**. No model or RTL has run these programs yet. Gate G1 does that.
+Status: approved by the user on 2027-01-01. The Python model runs all programs of section 9. There is no RTL yet.
 
 ## 1. The idea
 
@@ -142,7 +142,7 @@ has no maximum time. A referee does not wait.
 | EARLY | Change before `min - TOL` | `p - min` (negative) |
 | LATE | Edge after `max + TOL` | `p - max` (positive) |
 | MISSING | No edge at `max + TOL + T14` | `T14` |
-| STRAY | Change when no window is open | Time since the last window on that line closed; 0 if its `max` was `inf` or `next` |
+| STRAY | Change when no window is open | Cycles since the last window on that line closed (maximum 4095). 0 if an edge has the wrong direction. |
 | VALUE | Wrong constant or parity at the close of a level slot | 0 |
 | CONTEND | This side released the line or drove it, and the bus has the other value | 0 |
 
@@ -152,6 +152,7 @@ A host bit, `SELF`, also enables the window checks for its own events.
 
 After a violation, a host register selects one action: continue, stop, or jump to a recovery address.
 If the action is "continue", a MISSING edge counts as complete at its time limit.
+In a choice, the alternative that expires last is then the result.
 
 ## 6. Choice
 
@@ -259,7 +260,9 @@ time gap   = 1us
 line CS   idle A high pushpull
 line SCK  idle A !lead pushpull
 line MOSI idle A low  pushpull
-line MISO idle none   pushpull
+line MISO idle none pushpull
+let lead  = rise        ; mode 2: fall
+let trail = !lead
 order msb
 
 idle: A: CS fall          at gap  min half  max inf   of t1 set t0 wait tx
@@ -316,12 +319,14 @@ stop: drop A
 
 Tags: 0 = data byte, 1 = stop (data 0x00), 2 = repeated start (data 0xFF).
 For each byte that it reads, the controller sends one token: 0x00 for ACK or 0xFF for NACK.
-For 400 kHz, change only the times.
+For 400 kHz, change only the times: tLOW 1.3 us, tHIGH 0.6 us, tVD 0.9 us, tSUSTA 0.6 us, low 1.6 us, high 0.9 us,
+dly 300 ns.
 
 ```
 time tLOW  = 4.7us
 time tHIGH = 4.0us      ; also tHD;STA and tSU;STO
 time tVD   = 3.45us
+time tSUSTA = 4.7us     ; repeated start setup
 time low   = 5.0us      ; driven low time
 time high  = 5.0us      ; driven high time
 time dly   = 500ns      ; driven data delay
@@ -347,7 +352,7 @@ turn:  A:  SDA = data     at dly  min T0    max tVD of t0
        choice A:
          0: SCL fall      at high min tHIGH max inf of t1 set t0 -> wbit
          1: SDA rise      at high min tHIGH max inf of t1 set t2 -> stop
-         2: SDA fall      at high min tLOW  max inf of t1 set t1 -> again
+         2: SDA fall      at high min tSUSTA max inf of t1 set t1 -> again
 wbit:  A:  SDA = data     at dly  min T0    max tVD of t0
        A:  SCL rise       at low  min tLOW  max inf of t0 set t1
        A:  SCL fall       at high min tHIGH max inf of t1 set t0
@@ -415,7 +420,37 @@ These cases do **not** fit. They are known limits:
 6. **More than four lines** in one contract.
 7. **CRC, bit stuffing, and NRZI.** These need the bit unit (stretch function).
 
-## 11. Map to the mandatory rules
+## 11. Exact cycle rules
+
+The model in `sw/janus/model.py` obeys these rules. The RTL must agree on each cycle.
+
+1. **Input.** Two flip-flops synchronize each line. A change at the pin in cycle `c` is seen in cycle `c+2`.
+2. **Issue.** An instruction that does not wait takes one cycle. An event that issues in cycle `k` can change its
+   output at the start of cycle `k+2` or later.
+3. **Completion.** When an edge is seen in cycle `c+2`, the next instruction issues in cycle `c+3`.
+   Thus the next driven edge can occur in cycle `c+5`.
+4. **Drive.** The output register changes at the start of the cycle in which the anchor timer is equal to `at`,
+   or as soon as rule 2 and the host waits permit.
+5. **Start.** `cfg` drives the idle levels and then waits 8 cycles. The line monitor is off in this time.
+   Other devices must hold their idle levels before it ends.
+6. **Level close.** A timed level closes in the cycle with pin time `max + TOL`. A change in this cycle is permitted,
+   and the sample includes it.
+7. **Capture.** Each side captures one bit at most in each cycle. If two levels of one side close together, the
+   lower line is first, and the other slot closes one cycle later.
+8. **Violations.** More than one line can have a violation in one cycle. The log stores them in line order.
+
+**Faults.** A fault selects one event address and one occurrence, and acts only when this engine owns the event:
+
+| Fault | Effect |
+|---|---|
+| shift | Adds a signed number of cycles to `at` |
+| flip | Inverts the driven value of a level |
+| missing | Does not drive. The saboteur continues as if the edge occurred at `at`. |
+| glitch | Inverts the line for 4 cycles, a given number of cycles after the drive |
+
+An error in a data value inside its window is not a contract violation. Only constants and parity have a check.
+
+## 12. Map to the mandatory rules
 
 | Rule | Section | Rule | Section |
 |---|---|---|---|

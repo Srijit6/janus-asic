@@ -1,0 +1,37 @@
+; SPI modes 0 and 2, A is the controller
+; Semantics: docs/ISA.md
+let lead = rise        ; mode 0: rise, mode 2: fall
+let trail = !lead
+time half  = 500ns      ; SCK = 1 MHz
+time halfm = 400ns
+time dly   = 100ns
+time valid = 200ns
+time gap   = 1us
+line CS   idle A high pushpull
+line SCK  idle A !lead pushpull
+line MOSI idle A low  pushpull
+line MISO idle none   pushpull
+order msb
+
+idle: A: CS fall          at gap  min half  max inf   of t1 set t0 wait tx
+      A: MOSI = data      at dly  min T0    max valid of t0
+      B: MISO = data      at dly  min T0    max valid of t0
+      A: SCK lead         at half min halfm max inf   of t0 set t1
+bits: A: SCK trail        at half min halfm max inf   of t1 set t0
+      A: MOSI = data      at dly  min T0    max valid of t0
+      B: MISO = data      at dly  min T0    max valid of t0
+      A: SCK lead         at half min halfm max inf   of t0 set t1
+      loop c0, 7 -> bits
+      end A
+      end B
+      A: SCK trail        at half min halfm max inf   of t1 set t0 wait tx
+      A: MOSI = data      at dly  min T0    max valid of t0
+      B: MISO = data      at dly  min T0    max valid of t0
+      choice A:
+        0: SCK lead       at half min halfm max inf   of t0 set t1 -> bits
+        1: CS rise        at half min halfm max inf   of t0 set t1 -> stop
+stop: drop A
+      keep B              ; B sent one bit of a byte that A did not read
+      B: MISO = z         at dly  min T0    max valid of t1
+      mark 1
+      jmp idle

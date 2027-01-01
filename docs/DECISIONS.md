@@ -13,6 +13,9 @@
 | 9 | 2027-01-01 | `AB` events for open-drain lines. | They give clock stretching for a Janus target without a special case. |
 | 10 | 2027-01-01 | The engines share one program memory with two read ports. | Loopback uses one copy of a program in both engines. |
 | 11 | 2027-01-01 | 10 Mbit Ethernet is not a target for the contract engine. | Half a bit is 3 cycles at 60 MHz. This is less than one edge-to-edge time. |
+| 12 | 2027-01-01 | `tSU;STA` has its own time in the I2C program. | The static checker found that draft 1 used `tLOW`, which is wrong at 400 kHz. |
+| 13 | 2027-01-01 | Protocol tests also decode the waveform. | A defect put into the parity logic was not found by the roles, because all roles share that logic. |
+| 14 | 2027-01-01 | Publish the repository. Commits use the GitHub noreply address. | Public repositories have free CI minutes. The user approved this. |
 
 ## Checked facts
 

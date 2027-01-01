@@ -1,0 +1,60 @@
+; I2C, A is the controller, B is the target
+; Semantics: docs/ISA.md
+time tLOW  = 4.7us
+time tHIGH = 4.0us      ; also tHD;STA and tSU;STO
+time tVD   = 3.45us
+time tSUSTA = 4.7us     ; repeated start setup
+time low   = 5.0us      ; driven low time
+time high  = 5.0us      ; driven high time
+time dly   = 500ns      ; driven data delay
+line SCL idle A high opendrain
+line SDA idle A high opendrain
+order msb
+
+idle:  A:  SDA fall       at low  min tLOW  max inf of t2 set t1 wait tx
+start: A:  SCL fall       at high min tHIGH max inf of t1 set t0
+addr:  A:  SDA = data     at dly  min T0    max tVD of t0
+       A:  SCL rise       at low  min tLOW  max inf of t0 set t1
+       A:  SCL fall       at high min tHIGH max inf of t1 set t0
+       loop c0, 8 -> addr
+       B:  SDA = mack     at dly  min T0    max tVD of t0
+       end A
+       br K == 1   -> ack9
+       br A.0 == 1 -> rack
+
+ack9:  AB: SCL rise       at low  min tLOW  max inf of t0 set t1 wait rx
+       A:  SCL fall       at high min tHIGH max inf of t1 set t0 wait tx
+turn:  A:  SDA = data     at dly  min T0    max tVD of t0
+       A:  SCL rise       at low  min tLOW  max inf of t0 set t1
+       choice A:
+         0: SCL fall      at high min tHIGH max inf of t1 set t0 -> wbit
+         1: SDA rise      at high min tHIGH max inf of t1 set t2 -> stop
+         2: SDA fall      at high min tSUSTA max inf of t1 set t1 -> again
+wbit:  A:  SDA = data     at dly  min T0    max tVD of t0
+       A:  SCL rise       at low  min tLOW  max inf of t0 set t1
+       A:  SCL fall       at high min tHIGH max inf of t1 set t0
+       loop c0, 7 -> wbit
+       B:  SDA = ack      at dly  min T0    max tVD of t0
+       end A
+       jmp ack9
+
+rack:  AB: SCL rise       at low  min tLOW  max inf of t0 set t1 wait tx wait rx
+       A:  SCL fall       at high min tHIGH max inf of t1 set t0
+rbit:  B:  SDA = data     at dly  min T0    max tVD of t0
+       A:  SCL rise       at low  min tLOW  max inf of t0 set t1
+       A:  SCL fall       at high min tHIGH max inf of t1 set t0
+       loop c0, 8 -> rbit
+       end B
+       A:  SDA = data     at dly  min T0    max tVD of t0   ; ACK or NACK token
+       drop A
+       br A.0 == 0 -> rack
+       A:  SCL rise       at low  min tLOW  max inf of t0 set t1
+       A:  SCL fall       at high min tHIGH max inf of t1 set t0 wait tx
+       jmp turn
+
+stop:  drop A
+       mark 1
+       jmp idle
+again: drop A
+       mark 2
+       jmp start

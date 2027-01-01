@@ -1,0 +1,16 @@
+; UART 8E1 or 8O1, one direction, A sends
+; Semantics: docs/ISA.md
+time bit = 8.681us      ; 115200 baud, 521 cycles
+time lo  = 0.75 bit
+time hi  = 1.25 bit
+line TX idle A high pushpull
+order lsb
+parity even
+
+idle: A: TX fall          at bit min lo max inf of t0 set t0 wait tx
+cell: A: TX = data        at bit min lo max hi  of t0 set t0
+      loop c0, 8 -> cell
+      A: TX = par         at bit min lo max hi  of t0 set t0
+      A: TX = high        at bit min lo max hi  of t0 set t0   ; stop bit
+      end A
+      jmp idle
