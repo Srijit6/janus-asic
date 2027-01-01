@@ -2,6 +2,11 @@ name: gds
 
 on:
   push:
+    # A GDS run uses many CI minutes. Run it only when the layout can change.
+    paths:
+      - 'src/**'
+      - 'info.yaml'
+      - '.github/workflows/gds.yaml'
   workflow_dispatch:
 
 jobs:
@@ -38,6 +43,8 @@ jobs:
         uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a
 
   viewer:
+    # GitHub Pages is not available while the repository is private.
+    if: ${{ !github.event.repository.private }}
     needs: gds
     runs-on: ubuntu-26.04
     permissions:
