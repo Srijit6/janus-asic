@@ -43,7 +43,7 @@ module janus_engine (
 
   // ---------------------------------------------------------------- host registers
   reg [24:0] r_cfg;
-  reg [15:0] r_time[1:14];
+  reg [15:0] r_time[1:14];  // flip-flops: these times are the start of the longest paths
   reg [13:0] r_addr;
   reg [15:0] r_match;
   reg [17:0] r_fault;  // {count, pc, kind}
@@ -88,6 +88,10 @@ module janus_engine (
   assign time_flat[15:0] = 16'd0;
   assign time_flat[255:240] = 16'd0;
   wire [19:0] grace = expand(r_time[14]);
+  reg [21:0] gone_limit;  // grace + tolerance; a register, because it is the start of a long path
+  always @(posedge clk or negedge rst_n)
+    if (!rst_n) gone_limit <= 22'd0;
+    else gone_limit <= {2'b00, grace} + {14'd0, tol};
 
   // ---------------------------------------------------------------- FIFOs
   wire [9:0] tx_word, rx_word;
@@ -173,7 +177,7 @@ module janus_engine (
       is_early[a] = $signed(d_min[a]) < -$signed({14'd0, tol});
       is_late[a] = $signed(d_late[a]) > $signed({14'd0, tol});
       is_close[a] = $signed(d_max[a]) >= $signed({14'd0, tol});
-      is_gone[a] = $signed(d_max[a]) > $signed({2'b00, grace} + {14'd0, tol});
+      is_gone[a] = $signed(d_max[a]) > $signed(gone_limit);
       is_due[a] = {1'b0, tr[a]} + 21'd1 >= {1'b0, s_fat[a] ? fault_at : s_at[a]};
     end
   end

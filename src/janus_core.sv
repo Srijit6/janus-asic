@@ -53,11 +53,13 @@ module janus_core #(
   assign irq = |(irq_en & {tx_space, rx_ready, violated});
 
   // ---------------------------------------------------------------- program memory
-  reg [31:0] mem[0:127];
-  integer i;
-  always @(posedge clk or negedge rst_n)
-    if (!rst_n) for (i = 0; i < 128; i = i + 1) mem[i] <= 32'd0;
-    else if (we && !addr[7]) mem[addr[6:0]] <= wdata;
+  wire [31:0] mem[0:127];
+  genvar w;
+  generate
+    for (w = 0; w < 128; w = w + 1) begin : g_mem
+      janus_store #(.W(32)) u_word (.clk(clk), .rst_n(rst_n), .we(we && addr == w[7:0]), .d(wdata), .q(mem[w]));
+    end
+  endgenerate
 
   // ---------------------------------------------------------------- engines
   wire [7:0] level;  // levels that the engines read

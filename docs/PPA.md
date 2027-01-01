@@ -5,6 +5,7 @@ All numbers are from the Tiny Tapeout flow (LibreLane, IHP CMOS5L) in GitHub Act
 | Date | Design | Cell area (um2) | Core area (um2) | Utilization | Worst setup slack | Worst hold slack | Route DRC / Magic DRC / LVS errors | GDS job time |
 |---|---|---|---|---|---|---|---|---|
 | 2027-01-01 | Template adder, 8x4 tiles, 16.6 ns | 875 | 1 208 170 | 0.07 % | 8.29 ns | 6.51 ns | 0 / 0 / 0 | 34.6 min |
+| 2027-01-01 | One engine, flip-flop memory, commit 436d95b. Detailed routing FAILED. | 835 840 | 1 208 170 | 69 % | (4.27 ns, typical corner, before routing) | (0.27 ns) | No result | 42.8 min |
 
 Source: `final/metrics.json` in the artifact `GDS_logs` of the `gds` workflow.
 

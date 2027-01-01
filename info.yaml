@@ -22,6 +22,7 @@ project:
     - "janus_engine.sv"
     - "janus_spi.v"
     - "janus_fifo.v"
+    - "janus_store.sv"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).

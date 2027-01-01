@@ -10,7 +10,7 @@ from pathlib import Path
 
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import FallingEdge
+from cocotb.triggers import FallingEdge, RisingEdge, Timer
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "sw"), str(ROOT / "sw" / "tests")]
@@ -45,6 +45,16 @@ class Host:
         await FallingEdge(d.clk)
 
     async def write(self, addr, data):
+        if addr < 0x80:
+            # The latches of the program memory need signals from registers: they change after a rising edge only.
+            await RisingEdge(self.d.clk)
+            await Timer(1, "ns")
+            self.d.we.value, self.d.addr.value, self.d.wdata.value = 1, addr, data
+            await RisingEdge(self.d.clk)
+            await Timer(1, "ns")
+            self.d.we.value = 0
+            await FallingEdge(self.d.clk)
+            return
         self.d.we.value, self.d.addr.value, self.d.wdata.value = 1, addr, data
         await FallingEdge(self.d.clk)
         self.d.we.value = 0

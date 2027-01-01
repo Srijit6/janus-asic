@@ -13,8 +13,8 @@ SRC = HERE.parents[1] / "src"
 shards, count, first = [int(x) for x in sys.argv[1:] + ["6", "60", "0"][len(sys.argv) - 1:]]
 build = HERE / "sim_build"
 runner = get_runner("icarus")
-runner.build(sources=[SRC / f for f in ("janus_core.sv", "janus_engine.sv", "janus_fifo.v")], hdl_toplevel="janus_core",
-             build_dir=build, build_args=["-g2012"], timescale=("1ns", "1ps"), always=True)
+runner.build(sources=[SRC / f for f in ("janus_core.sv", "janus_engine.sv", "janus_fifo.v", "janus_store.sv")], hdl_toplevel="janus_core",
+             build_dir=build, build_args=["-g2012", "-DJANUS_SIM"], timescale=("1ns", "1ps"), always=True)
 
 
 def shard(i):
