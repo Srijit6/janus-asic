@@ -83,11 +83,12 @@ def run(i):
 
 
 jobs, a, b = [int(x) for x in sys.argv[1:] + [str(os.cpu_count() // 2), "0", str(len(DEFECTS))][len(sys.argv) - 1:]]
-if run(-1)[2] != "NOT FOUND":
-    sys.exit("a test fails without a defect: " + run(-1)[2])
 found = 0
 with ThreadPoolExecutor(jobs) as pool:
+    good = pool.submit(run, -1)                 # no defect: all tests must pass
     for i, what, res in pool.map(run, range(a, min(b, len(DEFECTS)))):
         found += not res.startswith(("NOT", "ERROR"))
         print(f"{i:2}  {res:10} {what}", flush=True)
 print(f"found: {found} of {min(b, len(DEFECTS)) - a}")
+if good.result()[2] != "NOT FOUND":
+    sys.exit("this result is not valid: without a defect, this test fails: " + good.result()[2])

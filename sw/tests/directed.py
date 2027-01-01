@@ -71,4 +71,9 @@ CASES = [
     case("alternative does not join", GO + "quiet at q of t0\nchoice A:\n0: L0 fall at T0 min T0 max inf of t0 -> x\n"
          "1: L2 rise at m min T0 max inf of t0 -> x\nx: jmp x\n", A, {0: wave(None, (38, 0))}, [],
          line=("A", "high", "opendrain"), tx=[(1, 0)], ext1=0, check=lambda e, bus: e.oe[0] == 0),
+    # Two cases from the defect test (tools/mutate.py): no other test found these defects
+    case("flip fault", GO + "A: L0 = high at q min T0 max m of t0\nx: jmp x\n", A, {}, [], ext1=0, fault=Fault("flip", 2, 0, 0),
+         check=lambda e, bus: bus.wave[50][0] == 1 and bus.wave[200][0] == 0),
+    case("wait for receive space", GO + "mark 5\n" * 8 + "B: L0 rise at q min T0 max inf of t0 wait rx\nhalt\n", B, {}, [], [(2, 5)] * 8,
+         line=("B", "low", "pushpull"), check=lambda e, bus: bus.wave[250][0] == 0 and e.state == "WAIT"),
 ]
