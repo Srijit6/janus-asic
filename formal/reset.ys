@@ -1,0 +1,12 @@
+# P6: run with `yosys formal/reset.ys` from the top directory. Each register and each latch of the chip has an asynchronous
+# reset with a constant value, and with the reset active no pin is driven.
+read_verilog -sv -DJANUS_SIM src/project.sv src/janus_core.sv src/janus_engine.sv src/janus_spi.v src/janus_fifo.v src/janus_store.sv
+hierarchy -top tt_um_srijit6_janus
+proc; memory_map; flatten; opt_clean
+# no register without a reset
+select -assert-none t:$dff t:$dffe t:$sdff t:$sdffe t:$dlatch t:$sr t:$dffsr
+select -assert-min 50 t:$adff t:$adffe
+select -assert-min 128 t:$adlatch
+# all registers have free values before the reset
+async2sync; dffunmap; opt_clean
+sat -verify -seq 1 -set rst_n 0 -prove uio_oe 0

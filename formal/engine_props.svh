@@ -77,8 +77,8 @@
       assign fact[2] = !act || (is_early[q] == (pin < MIN - TOL));  // early
       assign fact[3] = !act || (is_late[q] == (pin > MAX + TOL));  // late
       assign fact[4] = !act || (is_close[q] == (now >= MAX + TOL));  // close
-      assign fact[5] = !act || (is_gone[q] == (now > MAX + TOL + GR));  // exp
-      assign fact[6] = !act || (is_due[q] == (T + 26'sd1 >= AT));  // due
+      assign fact[5] = !act || (is_gone[q] == (T > MAX + $signed({4'd0, gone_limit})));  // exp
+      assign fact[6] = !act || (s_quiet[q] || is_due[q] == (T + 26'sd1 >= AT));  // due (not used in a quiet slot)
       assign fact[7] = !act || (is_sat[q] == (tr[q] == TMAX));  // sat
       assign fact[8] = !act || (s_ref[q] != 2'd3);  // ref
       assign fact[9] = !act || (!(s_next[q] && !s_level[q]) && !(s_inf[q] && s_level[q]) && !(s_quiet[q] && !s_alt[q]));  // kind
