@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 1 | 2027-01-01 | Work on branch `dev`. | `main` stays at a known state. CI runs on each branch. |
 | 2 | 2027-01-01 | Run GDS in CI, and only when layout inputs change. | The computer has 8 GB RAM, and WSL has 3.7 GB. CI minutes for a private repository are limited. |
-| 3 | 2027-01-01 | Skip the 3D viewer job while the repository is private. | It needs GitHub Pages. It is not part of precheck. |
+| 3 | 2027-01-01 | Run the 3D viewer job only when GitHub Pages is on. | It cannot pass without GitHub Pages. It is not part of precheck. |
 | 4 | 2027-01-01 | Clock period 16.6 ns in `src/config.json`. | It is slightly stricter than 60 MHz (16.67 ns). |
 | 5 | 2027-01-01 | Events have a contract window (`min`, `max`) and a separate drive time (`at`). | A UART sender must drive at the center of a tolerance window. A margin sweep moves `at` only. |
 | 6 | 2027-01-01 | Times are in a table, not in instructions. | The host can change speed without a new program. An instruction fits in 32 bits, which is also an SRAM width. |
