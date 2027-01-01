@@ -1,4 +1,6 @@
 """Encoding constants from docs/ISA.md section 8."""
+from functools import lru_cache
+
 HALT, EDGE, LEVEL, ALT, LOOP, BR, WORD, CFG = range(8)
 OWN_A, OWN_B, OWN_AB, OWN_NONE = range(4)
 V_LOW, V_HIGH, V_DATA, V_NDATA, V_ACK, V_MACK, V_PAR, V_Z = range(8)
@@ -28,8 +30,9 @@ def time_encode(cycles):
     return 0x8000 | m
 
 
+@lru_cache(maxsize=None)
 def decode(w):
-    """Return a dict of the fields of one instruction."""
+    """Return a dict of the fields of one instruction. The result is shared: do not change it."""
     op = bits(w, 31, 29)
     d = {"op": op}
     if op in (EDGE, LEVEL):
