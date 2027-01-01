@@ -22,7 +22,8 @@ One command runs all checks that the installed tools permit: `tools/check.sh`.
 
 ## 2. Properties
 
-The proofs are in `formal/`. The instruction input is free: a proof is for all programs, not for examples.
+The proofs are in `formal/`. They need the OSS CAD Suite: some older versions of Yosys do not accept them. The instruction
+input is free: a proof is for all programs, not for examples.
 
 | | Property | Method | Limits |
 |---|---|---|---|
@@ -47,7 +48,24 @@ the proofs of P4 and P6 can fail: P4 fails if the exception for the receive FIFO
 
 ## 3. Results
 
-RESULTS
+On the RTL with two engines, after the corrections of decision 29 (2027-01-02):
+
+| Check | Result |
+|---|---|
+| Model tests | 104 tests pass |
+| Duality | 10 000 random programs (seeds 50000 to 59999): no violation without a fault. A shifted edge gave the correct record. |
+| Lockstep | 455 seeds for each of 4 random tests (40000 to 40174 and 60000 to 60279), 4 protocols in 3 roles, and 13 directed cases: no difference in any cycle |
+| Chip tests | 12 of 12 pass. 5 of them use the loopback. |
+| Outside models | cocotbext-uart, cocotbext-i2c, and cocotbext-spi (modes 0 to 3), in both directions: 6 of 6 tests pass. The sigrok decoders give the correct bytes for 12 of 12 waveforms. |
+| Proofs | 41 of 41 tasks pass |
+| Defect test | 37 defects. The tests found 34 in the first run: 31 by lockstep, 1 by a chip test, and 2 by a proof. |
+| Margins | `docs/data/margin_uart.csv` and `docs/data/margin_spi.csv`. Each measured SPI limit is equal to the limit in the program. |
+
+The defect test showed three gaps: no test found a flip fault without effect, `wait rx` that does not wait, and a trigger that
+starts an engine without an edge. We added a test for each one, and the tests now find all 37 defects.
+
+The SPI target of cocotbext-spi changes MOSI after the last clock edge while CS is still low. The program does not permit this, and
+Janus records it. Thus the data of this test ends with a 0 bit.
 
 ## 4. Defects that this work found
 

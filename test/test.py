@@ -300,6 +300,15 @@ async def test_registers_trigger_interrupt(dut):
     await chip.control(stop=1)
     await ClockCycles(dut.clk, 3)
     assert int(dut.uio_oe.value) == 0 and bit(dut.uo_out, 4) == 0
+    await chip.control(trigger=1)                   # the trigger input is still high: only its next rise starts the engine
+    await ClockCycles(dut.clk, 30)
+    assert bit(dut.uo_out, 4) == 0
+    chip.port.set(3, 0)
+    await ClockCycles(dut.clk, 30)
+    assert bit(dut.uo_out, 4) == 0
+    chip.port.set(3, 1)
+    await ClockCycles(dut.clk, 30)
+    assert bit(dut.uo_out, 4) == 1
     await Timer(1, "us")
 
 
