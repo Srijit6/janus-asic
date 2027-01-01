@@ -1,113 +1,183 @@
 #!/usr/bin/env python3
 """Write docs/images/architecture.svg, and architecture.png if `resvg_py` is installed.
 
-Edit this file, not the SVG, to change Figure 1 of the README."""
+Edit this file, not the SVG, to change Figure 1 of the README. All positions are in millimeters."""
 import pathlib
 
 OUT = pathlib.Path(__file__).resolve().parents[1] / "docs" / "images"
-INK, BLUE, RED, GREY = "#1f2933", "#1d5fa8", "#c0392b", "#6b7785"
+RED, PINK = "#e0384f", "#ffe0e5"
+SANS, MONO = "'Liberation Sans',Arial,sans-serif", "'Liberation Mono','DejaVu Sans Mono',monospace"
 o = []
 
 
-def text(x, y, s, size=15, weight="normal", fill=INK, anchor="middle"):
+def text(x, y, s, size=2.47, bold=False, italic=False, anchor="middle", fill="#000000", rot=None, font=SANS):
     s = s.replace("&", "&amp;").replace("<", "&lt;")
-    o.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{fill}" text-anchor="{anchor}">{s}</text>')
+    r = f' transform="rotate({rot} {x} {y})"' if rot else ""
+    o.append(f'<text x="{x}" y="{y}"{r} style="font-family:{font};font-size:{size}px;font-weight:{"bold" if bold else "normal"};'
+             f'font-style:{"italic" if italic else "normal"};text-anchor:{anchor};fill:{fill}">{s}</text>')
 
 
-def region(x0, y0, x1, y1, title, fill):
-    o.append(f'<rect x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}" rx="10" fill="{fill}" stroke="#c5ced8"/>')
-    text((x0 + x1) / 2, y0 + 26, title, 16, "bold", BLUE)
+def rect(x0, y0, x1, y1, fill="#ffffff", rx=1.0, dash=False, sw=0.5):
+    d = ";stroke-dasharray:0.5,0.5" if dash else ""
+    o.append(f'<rect x="{x0}" y="{y0}" width="{round(x1-x0, 3)}" height="{round(y1-y0, 3)}" rx="{rx}" '
+             f'style="fill:{fill};stroke:#000000;stroke-width:{sw}{d}"/>')
 
 
-def box(x0, y0, x1, y1, title, *lines, red=False):
-    dash = f'stroke="{RED}" stroke-dasharray="7 4"' if red else f'stroke="{INK}"'
-    o.append(f'<rect x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}" rx="5" fill="#ffffff" stroke-width="1.6" {dash}/>')
-    n, c = len(lines), (x0 + x1) / 2
-    y = (y0 + y1) / 2 - n * 9.5 + 5
-    text(c, y, title, 16, "bold", RED if red else INK)
-    for i, s in enumerate(lines):
-        text(c, y + 20 + 19 * i, s, 13.5)
+def region(x0, y0, x1, y1, title, sub):
+    rect(x0, y0, x1, y1, PINK, 0)
+    text((x0 + x1) / 2, 41, title, 5.2, bold=True)
+    text((x0 + x1) / 2, 45.5, sub)
 
 
-def wire(*pts, red=False, both=False):
-    c = RED if red else INK
-    d = ' stroke-dasharray="7 4"' if red else ""
-    m = "r" if red else "k"
-    s = f' marker-start="url(#{m})"' if both else ""
-    p = " ".join(f"{x},{y}" for x, y in pts)
-    o.append(f'<polyline points="{p}" fill="none" stroke="{c}" stroke-width="1.8"{d} marker-end="url(#{m})"{s}/>')
+def box(x0, y0, x1, y1, title, *subs, size=4.3, optional=False):
+    """A block with a title and small lines, centered vertically. Red and dashed if it is optional."""
+    rect(x0, y0, x1, y1, RED if optional else "#ffffff", dash=optional)
+    ink, c = "#ffffff" if optional else "#000000", (x0 + x1) / 2
+    y = (y0 + y1) / 2 - (len(subs) * 3.0) / 2 + size * 0.33
+    text(c, y, title, size, fill=ink)
+    for i, s in enumerate(subs):
+        text(c, y + 3.6 + 3.0 * i, s, fill=ink)
 
 
-region(20, 60, 410, 800, "HOST SIDE", "#f3f6fa")
-region(430, 60, 830, 690, "ENGINE 0: ISSUE", "#eef5ee")
-region(850, 60, 1290, 690, "ENGINE 0: CHECK AND DRIVE, EACH CYCLE", "#fdf6ea")
-region(1310, 60, 1620, 800, "PINS", "#f3f6fa")
-text(820, 36, "Janus: tt_um_srijit6_janus, one clock domain, 60 MHz", 20, "bold")
+def head(x, y, d):
+    """An arrow head with its point at (x, y). d: r, l, u, or d."""
+    a, b = 2.6458, 1.3229
+    pts = {"r": [(-a, -b), (-a, b), (-b, b), (0, 0), (-b, -b)], "l": [(a, -b), (a, b), (b, b), (0, 0), (b, -b)],
+           "d": [(-b, -a), (b, -a), (b, -b), (0, 0), (-b, -b)], "u": [(-b, a), (b, a), (b, b), (0, 0), (-b, b)]}[d]
+    p = " L ".join(f"{round(x+i, 3)},{round(y+j, 3)}" for i, j in pts)
+    o.append(f'<path d="M {p} Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>')
 
-box(40, 110, 390, 200, "SPI host port", "mode 0, SCK at most clk / 8", "ui[2:0], uo[0]")
-box(80, 250, 390, 330, "Host registers", "role, tolerance, pin map, fault,", "start and recovery address")
-box(80, 380, 390, 480, "Program memory", "128 words of 32 bits, latches", "one read port for each engine")
-box(80, 530, 390, 610, "Transmit and receive FIFOs", "8 words of 10 bits each")
-box(80, 655, 390, 750, "Violation log", "4 records: event address, line,", "cause, time error in cycles")
-wire((58, 200), (58, 290), (80, 290))
-wire((58, 200), (58, 430), (80, 430))
-wire((58, 200), (58, 570), (80, 570), both=True)
-wire((58, 200), (58, 702), (80, 702), both=True)
 
-box(460, 110, 800, 210, "Fetch and decode", "program counter, 2 loop counters,", "branch on captured bits only")
-box(460, 250, 800, 330, "Anchor timers t0, t1, t2", "20 bits each; time table T1 to T14")
-box(460, 370, 800, 460, "Value unit", "data bit, parity, acknowledge,", "choice tag")
-box(460, 500, 800, 575, "Fault unit (SABOTEUR)", "shift, flip, missing, glitch", red=True)
-box(460, 605, 800, 662, "Capture registers", "SA, SB, K")
+def direction(a, b):
+    return ("r" if b[0] > a[0] else "l") if a[1] == b[1] else ("d" if b[1] > a[1] else "u")
 
-box(880, 110, 1260, 220, "Four window slots, one for each line", "owner, value, drive time (at),", "contract window (min, max)")
-box(880, 270, 1260, 380, "Window checker", "pin time against min - TOL and max + TOL", "EARLY  LATE  MISSING", "STRAY  VALUE  CONTEND")
-box(880, 430, 1260, 510, "Edge detector", "holds an early change for 7 cycles")
-box(880, 560, 1260, 650, "Line drivers", "drive own events only, at the time 'at'", "push-pull or open-drain")
 
-box(1340, 110, 1600, 200, "Status outputs", "interrupt, violation, running,", "trigger out: uo[7:1]")
-box(1340, 430, 1600, 510, "Synchronizers", "2 flip-flops for each line")
-box(1340, 560, 1600, 650, "Pin map", "4 lines to any of 8 pins", "loopback for the self-test")
-box(1340, 700, 1600, 770, "Protocol pins", "uio[7:0]")
+def wire(*pts, both=False, end=True):
+    o.append('<path d="M ' + " L ".join(f"{x},{y}" for x, y in pts) + '" style="fill:none;stroke:#000000;stroke-width:0.2646"/>')
+    if end:
+        head(*pts[-1], direction(pts[-2], pts[-1]))
+    if both:
+        head(*pts[0], direction(pts[1], pts[0]))
 
-box(430, 715, 1290, 800, "Engine 1: the same RTL with its own registers, FIFOs, slots, and log",
-    "It reads the same program memory. It is not in the one-engine build (gate G2); gate G3 connects it.", red=True)
 
-wire((390, 430), (420, 430), (420, 160), (460, 160), both=True)
-wire((390, 290), (460, 290))
-wire((390, 550), (420, 550), (420, 440), (460, 440))
-wire((460, 634), (440, 634), (440, 592), (390, 592))
-wire((800, 160), (880, 160))
-text(840, 152, "arm", 13, fill=GREY)
-wire((800, 310), (880, 310))
-text(816, 302, "time", 13, fill=GREY)
-wire((800, 400), (840, 400), (840, 200), (880, 200))
-wire((800, 538), (840, 538), (840, 590), (880, 590), red=True)
-wire((880, 470), (820, 470), (820, 634), (800, 634))
-wire((880, 360), (862, 360), (862, 676), (390, 676))
-wire((1070, 220), (1070, 270))
-wire((1070, 430), (1070, 380))
-wire((1260, 165), (1276, 165), (1276, 585), (1260, 585))
-wire((1260, 330), (1300, 330), (1300, 155), (1340, 155))
-wire((1340, 470), (1260, 470))
-wire((1260, 620), (1340, 620))
-wire((1470, 560), (1470, 510))
-wire((1470, 650), (1470, 700), both=True)
-wire((1290, 757), (1324, 757), (1324, 638), (1340, 638), red=True)
+def cells(x, y, n, w, h, pitch):
+    for i in range(n):
+        rect(round(x + i * pitch, 3), y, round(x + i * pitch + w, 3), y + h, rx=0, sw=0.2)
 
-text(40, 832, "Solid: in the one-engine build.   Red dashed: optional, or not connected yet.   Each arrow is a data path; "
-     "the clock, the reset, and the control signals are not shown.", 14, fill=GREY, anchor="start")
 
-mark = "".join(f'<marker id="{i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
-               f'orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{c}"/></marker>' for i, c in (("k", INK), ("r", RED)))
-svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 850" width="1640" height="850" '
-       'font-family="DejaVu Sans, Arial, sans-serif">' f'<defs>{mark}</defs><rect width="1640" height="850" fill="#ffffff"/>'
-       + "\n".join(o) + "</svg>\n")
+# Background, title, and legend
+o.append(f'<rect x="0.75" y="0.75" width="278.5" height="190.5" rx="2.9" style="fill:url(#bg);stroke:#a21f4f;stroke-width:1"/>')
+text(4.5, 12.5, "Janus Protocol Emulator", 9.88, bold=True, anchor="start", fill="#ffffff")
+text(4.8, 19, "tt_um_srijit6_janus · programs are timed contracts · 60 MHz", 3.2, anchor="start", fill="#ffffff")
+
+region(24, 34, 82, 176, "Host Port", "loads, starts, and reads the engines")
+region(88, 34, 146, 144, "Instruction Issue", "engine 0 · at most one instruction per cycle")
+region(152, 34, 256, 144, "Window Check & Line Drive", "engine 0 · every cycle")
+rect(88, 150, 256, 176, PINK, 0)
+
+rect(100, 17, 256, 29, PINK, 1.9)
+text(178, 24.6, "Program Memory  (128 words × 32 bit latches, 1 read port per engine)", 4.5)
+for x, name in ((5, "Host Controller (SPI)"), (262, "Protocol Pins  uio[7:0]")):
+    rect(x, 34, x + 13, 176)
+    text(x + 4.4, 105, name, 6.35, rot=90)
+
+# Host port
+box(36, 51, 76, 65, "SPI Host Port", "janus_spi.v · mode 0", "SCK at most clk / 8")
+wire((18, 58), (36, 58), both=True)
+text(25, 56.2, "SPI", anchor="start")
+box(36, 72, 76, 86, "Host Registers", "role · tolerance · pin map", "fault · start and recovery address")
+for y, name in ((94, "TX"), (108, "RX")):
+    rect(36, y, 76, y + 10)
+    text(40.5, y + 6.1, name, 2.82)
+    cells(45.5, y + 2, 8, 2.8, 6, 3.6)
+text(56, 92.6, "janus_fifo.v · 8 words × 10 bit (tag or source + data)", 2.2)
+rect(36, 126, 76, 150)
+text(56, 131.5, "Violation Log", 4.3)
+cells(41.8, 134, 4, 6.2, 5, 7.4)
+text(56, 142.6, "4 records: event address · line")
+text(56, 145.6, "cause · time error in cycles")
+box(36, 157, 76, 171, "Status Outputs", "interrupt · violated · running", "trigger out: uo[7:1]")
+wire((56, 150), (56, 157))
+wire((36, 164), (18, 164))
+wire((41, 65), (41, 68.5), (30, 68.5), (30, 138), end=False)
+wire((30, 79), (36, 79))
+wire((30, 99), (36, 99))
+wire((36, 113), (30, 113))
+wire((36, 138), (30, 138))
+wire((76, 54), (79, 54), (79, 23), (100, 23))
+text(81, 26, "load program", anchor="start")
+
+# Issue
+box(96, 52, 140, 68, "Fetch & Decode", "program counter · 2 loop counters", "branches use only data from the bus")
+box(96, 75, 140, 89, "Anchor Timers", "t0 · t1 · t2, 20 bit each", "time table T1 to T14")
+box(96, 95, 140, 107, "Value Unit", "data bit · parity · ack · choice tag")
+box(96, 113, 140, 124, "Fault Unit", "shift · flip · missing · glitch", optional=True)
+box(96, 130, 140, 141, "Capture", "SA · SB · K")
+wire((102, 29), (102, 32), (91.5, 32), (91.5, 60), (96, 60))
+text(92.3, 50, "ir", anchor="start")
+wire((140, 56), (143, 56), (143, 29))
+text(142.2, 50, "pc", anchor="end")
+wire((76, 79), (96, 79))
+wire((76, 99), (96, 99))
+wire((96, 135), (85, 135), (85, 113), (76, 113))
+
+# Check and drive
+rect(158, 52, 206, 92)
+text(182, 58.5, "4 Window Slots", 4.3)
+text(182, 62.3, "owner · value · at · min · max")
+for i, (a, b, at) in enumerate(((172, 186, 179), (178, 198, 184), (170, 180, 176), (184, 201, 195))):
+    y = 68.5 + 5.6 * i
+    text(162.3, y + 0.9, f"line {i}", 2.3)
+    o.append(f'<path d="M 167,{y} H 203" style="stroke:#9aa3b2;stroke-width:0.25"/>')
+    o.append(f'<rect x="{a}" y="{y-1.5}" width="{b-a}" height="3" style="fill:{PINK};stroke:{RED};stroke-width:0.3"/>')
+    o.append(f'<path d="M {at},{y-2.1} V {y+2.1}" style="stroke:{RED};stroke-width:0.6"/>')
+text(182, 90.5, "box: contract window min to max · bar: drive time at", 1.95)
+rect(214, 52, 250, 92)
+text(232, 58.5, "Window Checker", 4.0)
+text(232, 62.5, "pin time against")
+text(232, 65.5, "min - TOL and max + TOL")
+for i, s in enumerate(("EARLY", "LATE", "MISSING", "STRAY", "VALUE", "CONTEND")):
+    text(223.5 if i % 2 == 0 else 240.5, 73 + 5 * (i // 2), s, 2.82, font=MONO)
+box(158, 99, 206, 112, "Line Drivers", "own events only, at time 'at'", "push-pull or open-drain")
+box(158, 122, 206, 138, "Edge Detector", "2-flip-flop synchronizers", "holds an early change for 7 cycles")
+box(220, 99, 250, 138, "Pin Map", "4 lines to any", "of 8 pins", "", "loopback for", "the self-test")
+wire((140, 60), (158, 60))
+text(147, 58.6, "arm", anchor="start")
+wire((140, 82), (158, 82))
+text(146.7, 80.6, "time", anchor="start")
+wire((140, 101), (149, 101), (149, 88), (158, 88))
+wire((140, 118.5), (154, 118.5), (154, 105.5), (158, 105.5))
+wire((158, 135), (140, 135))
+text(149, 133.6, "bits")
+wire((206, 72), (214, 72))
+wire((182, 92), (182, 99))
+wire((206, 105.5), (220, 105.5))
+wire((220, 131), (206, 131))
+wire((206, 126), (210, 126), (210, 87), (214, 87))
+text(210.8, 118, "edge", anchor="start")
+wire((250, 118.5), (262, 118.5), both=True)
+wire((250, 80), (254.3, 80), (254.3, 147), (76, 147))
+text(178, 146.3, "violation record", 2.1)
+
+# Engine 1
+box(94, 154, 250, 172, "Engine 1  (the same RTL, with its own registers, FIFOs, slots, and log)",
+    "reads the same program memory, so one copy of a program runs as side A and side B",
+    "not in the one-engine build of gate G2; gate G3 connects it", size=4.23, optional=True)
+wire((250, 163), (262, 163), both=True)
+
+rect(24, 180.5, 30.5, 187, RED, 0, dash=True)
+text(33.5, 185.4, "Optional, or not connected yet", 4.23, italic=True, anchor="start", fill="#ffffff")
+text(275, 186, "shortest reaction: 5 cycles (83 ns), edge at a pin to the next driven edge", 2.82, anchor="end")
+
+svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="280mm" height="192mm" viewBox="0 0 280 192" version="1.1">\n'
+       '<title>Janus architecture</title>\n<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" '
+       'stop-color="#e0384f"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>\n'
+       '<rect x="0" y="0" width="280" height="192" fill="#ffffff"/>\n' + "\n".join(o) + "\n</svg>\n")
 OUT.mkdir(exist_ok=True)
 (OUT / "architecture.svg").write_text(svg)
 try:
     import resvg_py
-    png = resvg_py.svg_to_bytes(svg_string=svg, width=1640)
-    (OUT / "architecture.png").write_bytes(bytes(png))
+    big = svg.replace('width="280mm" height="192mm"', 'width="2240" height="1536"')
+    (OUT / "architecture.png").write_bytes(bytes(resvg_py.svg_to_bytes(svg_string=big)))
 except ImportError:
     print("resvg_py is not installed: wrote the SVG only")

@@ -1,104 +1,199 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 850" width="1640" height="850" font-family="DejaVu Sans, Arial, sans-serif"><defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker></defs><rect width="1640" height="850" fill="#ffffff"/><rect x="20" y="60" width="390" height="740" rx="10" fill="#f3f6fa" stroke="#c5ced8"/>
-<text x="215.0" y="86" font-size="16" font-weight="bold" fill="#1d5fa8" text-anchor="middle">HOST SIDE</text>
-<rect x="430" y="60" width="400" height="630" rx="10" fill="#eef5ee" stroke="#c5ced8"/>
-<text x="630.0" y="86" font-size="16" font-weight="bold" fill="#1d5fa8" text-anchor="middle">ENGINE 0: ISSUE</text>
-<rect x="850" y="60" width="440" height="630" rx="10" fill="#fdf6ea" stroke="#c5ced8"/>
-<text x="1070.0" y="86" font-size="16" font-weight="bold" fill="#1d5fa8" text-anchor="middle">ENGINE 0: CHECK AND DRIVE, EACH CYCLE</text>
-<rect x="1310" y="60" width="310" height="740" rx="10" fill="#f3f6fa" stroke="#c5ced8"/>
-<text x="1465.0" y="86" font-size="16" font-weight="bold" fill="#1d5fa8" text-anchor="middle">PINS</text>
-<text x="820" y="36" font-size="20" font-weight="bold" fill="#1f2933" text-anchor="middle">Janus: tt_um_srijit6_janus, one clock domain, 60 MHz</text>
-<rect x="40" y="110" width="350" height="90" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="215.0" y="141.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">SPI host port</text>
-<text x="215.0" y="161.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">mode 0, SCK at most clk / 8</text>
-<text x="215.0" y="180.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">ui[2:0], uo[0]</text>
-<rect x="80" y="250" width="310" height="80" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="235.0" y="276.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Host registers</text>
-<text x="235.0" y="296.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">role, tolerance, pin map, fault,</text>
-<text x="235.0" y="315.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">start and recovery address</text>
-<rect x="80" y="380" width="310" height="100" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="235.0" y="416.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Program memory</text>
-<text x="235.0" y="436.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">128 words of 32 bits, latches</text>
-<text x="235.0" y="455.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">one read port for each engine</text>
-<rect x="80" y="530" width="310" height="80" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="235.0" y="565.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Transmit and receive FIFOs</text>
-<text x="235.0" y="585.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">8 words of 10 bits each</text>
-<rect x="80" y="655" width="310" height="95" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="235.0" y="688.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Violation log</text>
-<text x="235.0" y="708.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">4 records: event address, line,</text>
-<text x="235.0" y="727.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">cause, time error in cycles</text>
-<polyline points="58,200 58,290 80,290" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="58,200 58,430 80,430" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="58,200 58,570 80,570" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)" marker-start="url(#k)"/>
-<polyline points="58,200 58,702 80,702" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)" marker-start="url(#k)"/>
-<rect x="460" y="110" width="340" height="100" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="630.0" y="146.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Fetch and decode</text>
-<text x="630.0" y="166.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">program counter, 2 loop counters,</text>
-<text x="630.0" y="185.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">branch on captured bits only</text>
-<rect x="460" y="250" width="340" height="80" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="630.0" y="285.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Anchor timers t0, t1, t2</text>
-<text x="630.0" y="305.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">20 bits each; time table T1 to T14</text>
-<rect x="460" y="370" width="340" height="90" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="630.0" y="401.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Value unit</text>
-<text x="630.0" y="421.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">data bit, parity, acknowledge,</text>
-<text x="630.0" y="440.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">choice tag</text>
-<rect x="460" y="500" width="340" height="75" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#c0392b" stroke-dasharray="7 4"/>
-<text x="630.0" y="533.0" font-size="16" font-weight="bold" fill="#c0392b" text-anchor="middle">Fault unit (SABOTEUR)</text>
-<text x="630.0" y="553.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">shift, flip, missing, glitch</text>
-<rect x="460" y="605" width="340" height="57" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="630.0" y="629.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Capture registers</text>
-<text x="630.0" y="649.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">SA, SB, K</text>
-<rect x="880" y="110" width="380" height="110" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="1070.0" y="151.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Four window slots, one for each line</text>
-<text x="1070.0" y="171.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">owner, value, drive time (at),</text>
-<text x="1070.0" y="190.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">contract window (min, max)</text>
-<rect x="880" y="270" width="380" height="110" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="1070.0" y="301.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Window checker</text>
-<text x="1070.0" y="321.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">pin time against min - TOL and max + TOL</text>
-<text x="1070.0" y="340.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">EARLY  LATE  MISSING</text>
-<text x="1070.0" y="359.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">STRAY  VALUE  CONTEND</text>
-<rect x="880" y="430" width="380" height="80" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="1070.0" y="465.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Edge detector</text>
-<text x="1070.0" y="485.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">holds an early change for 7 cycles</text>
-<rect x="880" y="560" width="380" height="90" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="1070.0" y="591.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Line drivers</text>
-<text x="1070.0" y="611.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">drive own events only, at the time 'at'</text>
-<text x="1070.0" y="630.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">push-pull or open-drain</text>
-<rect x="1340" y="110" width="260" height="90" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="1470.0" y="141.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Status outputs</text>
-<text x="1470.0" y="161.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">interrupt, violation, running,</text>
-<text x="1470.0" y="180.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">trigger out: uo[7:1]</text>
-<rect x="1340" y="430" width="260" height="80" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="1470.0" y="465.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Synchronizers</text>
-<text x="1470.0" y="485.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">2 flip-flops for each line</text>
-<rect x="1340" y="560" width="260" height="90" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="1470.0" y="591.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Pin map</text>
-<text x="1470.0" y="611.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">4 lines to any of 8 pins</text>
-<text x="1470.0" y="630.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">loopback for the self-test</text>
-<rect x="1340" y="700" width="260" height="70" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
-<text x="1470.0" y="730.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Protocol pins</text>
-<text x="1470.0" y="750.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">uio[7:0]</text>
-<rect x="430" y="715" width="860" height="85" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#c0392b" stroke-dasharray="7 4"/>
-<text x="860.0" y="753.0" font-size="16" font-weight="bold" fill="#c0392b" text-anchor="middle">Engine 1: the same RTL with its own registers, FIFOs, slots, and log</text>
-<text x="860.0" y="773.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">It reads the same program memory. It is not in the one-engine build (gate G2); gate G3 connects it.</text>
-<polyline points="390,430 420,430 420,160 460,160" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)" marker-start="url(#k)"/>
-<polyline points="390,290 460,290" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="390,550 420,550 420,440 460,440" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="460,634 440,634 440,592 390,592" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="800,160 880,160" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<text x="840" y="152" font-size="13" font-weight="normal" fill="#6b7785" text-anchor="middle">arm</text>
-<polyline points="800,310 880,310" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<text x="816" y="302" font-size="13" font-weight="normal" fill="#6b7785" text-anchor="middle">time</text>
-<polyline points="800,400 840,400 840,200 880,200" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="800,538 840,538 840,590 880,590" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#r)"/>
-<polyline points="880,470 820,470 820,634 800,634" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="880,360 862,360 862,676 390,676" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="1070,220 1070,270" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="1070,430 1070,380" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="1260,165 1276,165 1276,585 1260,585" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="1260,330 1300,330 1300,155 1340,155" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="1340,470 1260,470" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="1260,620 1340,620" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="1470,560 1470,510" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
-<polyline points="1470,650 1470,700" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)" marker-start="url(#k)"/>
-<polyline points="1290,757 1324,757 1324,638 1340,638" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#r)"/>
-<text x="40" y="832" font-size="14" font-weight="normal" fill="#6b7785" text-anchor="start">Solid: in the one-engine build.   Red dashed: optional, or not connected yet.   Each arrow is a data path; the clock, the reset, and the control signals are not shown.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="280mm" height="192mm" viewBox="0 0 280 192" version="1.1">
+<title>Janus architecture</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0384f"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs>
+<rect x="0" y="0" width="280" height="192" fill="#ffffff"/>
+<rect x="0.75" y="0.75" width="278.5" height="190.5" rx="2.9" style="fill:url(#bg);stroke:#a21f4f;stroke-width:1"/>
+<text x="4.5" y="12.5" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:9.88px;font-weight:bold;font-style:normal;text-anchor:start;fill:#ffffff">Janus Protocol Emulator</text>
+<text x="4.8" y="19" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:3.2px;font-weight:normal;font-style:normal;text-anchor:start;fill:#ffffff">tt_um_srijit6_janus · programs are timed contracts · 60 MHz</text>
+<rect x="24" y="34" width="58" height="142" rx="0" style="fill:#ffe0e5;stroke:#000000;stroke-width:0.5"/>
+<text x="53.0" y="41" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:5.2px;font-weight:bold;font-style:normal;text-anchor:middle;fill:#000000">Host Port</text>
+<text x="53.0" y="45.5" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">loads, starts, and reads the engines</text>
+<rect x="88" y="34" width="58" height="110" rx="0" style="fill:#ffe0e5;stroke:#000000;stroke-width:0.5"/>
+<text x="117.0" y="41" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:5.2px;font-weight:bold;font-style:normal;text-anchor:middle;fill:#000000">Instruction Issue</text>
+<text x="117.0" y="45.5" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">engine 0 · at most one instruction per cycle</text>
+<rect x="152" y="34" width="104" height="110" rx="0" style="fill:#ffe0e5;stroke:#000000;stroke-width:0.5"/>
+<text x="204.0" y="41" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:5.2px;font-weight:bold;font-style:normal;text-anchor:middle;fill:#000000">Window Check &amp; Line Drive</text>
+<text x="204.0" y="45.5" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">engine 0 · every cycle</text>
+<rect x="88" y="150" width="168" height="26" rx="0" style="fill:#ffe0e5;stroke:#000000;stroke-width:0.5"/>
+<rect x="100" y="17" width="156" height="12" rx="1.9" style="fill:#ffe0e5;stroke:#000000;stroke-width:0.5"/>
+<text x="178" y="24.6" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.5px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Program Memory  (128 words × 32 bit latches, 1 read port per engine)</text>
+<rect x="5" y="34" width="13" height="142" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="9.4" y="105" transform="rotate(90 9.4 105)" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:6.35px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Host Controller (SPI)</text>
+<rect x="262" y="34" width="13" height="142" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="266.4" y="105" transform="rotate(90 266.4 105)" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:6.35px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Protocol Pins  uio[7:0]</text>
+<rect x="36" y="51" width="40" height="14" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="56.0" y="56.419" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">SPI Host Port</text>
+<text x="56.0" y="60.019" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">janus_spi.v · mode 0</text>
+<text x="56.0" y="63.019" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">SCK at most clk / 8</text>
+<path d="M 18,58 L 36,58" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 33.354,56.677 L 33.354,59.323 L 34.677,59.323 L 36,58 L 34.677,56.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 20.646,56.677 L 20.646,59.323 L 19.323,59.323 L 18,58 L 19.323,56.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<text x="25" y="56.2" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:start;fill:#000000">SPI</text>
+<rect x="36" y="72" width="40" height="14" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="56.0" y="77.419" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Host Registers</text>
+<text x="56.0" y="81.01899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">role · tolerance · pin map</text>
+<text x="56.0" y="84.01899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">fault · start and recovery address</text>
+<rect x="36" y="94" width="40" height="10" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="40.5" y="100.1" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.82px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">TX</text>
+<rect x="45.5" y="96" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="49.1" y="96" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="52.7" y="96" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="56.3" y="96" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="59.9" y="96" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="63.5" y="96" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="67.1" y="96" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="70.7" y="96" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="36" y="108" width="40" height="10" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="40.5" y="114.1" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.82px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">RX</text>
+<rect x="45.5" y="110" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="49.1" y="110" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="52.7" y="110" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="56.3" y="110" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="59.9" y="110" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="63.5" y="110" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="67.1" y="110" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="70.7" y="110" width="2.8" height="6" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<text x="56" y="92.6" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.2px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">janus_fifo.v · 8 words × 10 bit (tag or source + data)</text>
+<rect x="36" y="126" width="40" height="24" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="56" y="131.5" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Violation Log</text>
+<rect x="41.8" y="134" width="6.2" height="5" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="49.2" y="134" width="6.2" height="5" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="56.6" y="134" width="6.2" height="5" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<rect x="64.0" y="134" width="6.2" height="5" rx="0" style="fill:#ffffff;stroke:#000000;stroke-width:0.2"/>
+<text x="56" y="142.6" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">4 records: event address · line</text>
+<text x="56" y="145.6" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">cause · time error in cycles</text>
+<rect x="36" y="157" width="40" height="14" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="56.0" y="162.419" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Status Outputs</text>
+<text x="56.0" y="166.019" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">interrupt · violated · running</text>
+<text x="56.0" y="169.019" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">trigger out: uo[7:1]</text>
+<path d="M 56,150 L 56,157" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 54.677,154.354 L 57.323,154.354 L 57.323,155.677 L 56,157 L 54.677,155.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 36,164 L 18,164" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 20.646,162.677 L 20.646,165.323 L 19.323,165.323 L 18,164 L 19.323,162.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 41,65 L 41,68.5 L 30,68.5 L 30,138" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 30,79 L 36,79" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 33.354,77.677 L 33.354,80.323 L 34.677,80.323 L 36,79 L 34.677,77.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 30,99 L 36,99" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 33.354,97.677 L 33.354,100.323 L 34.677,100.323 L 36,99 L 34.677,97.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 36,113 L 30,113" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 32.646,111.677 L 32.646,114.323 L 31.323,114.323 L 30,113 L 31.323,111.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 36,138 L 30,138" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 32.646,136.677 L 32.646,139.323 L 31.323,139.323 L 30,138 L 31.323,136.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 76,54 L 79,54 L 79,23 L 100,23" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 97.354,21.677 L 97.354,24.323 L 98.677,24.323 L 100,23 L 98.677,21.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<text x="81" y="26" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:start;fill:#000000">load program</text>
+<rect x="96" y="52" width="44" height="16" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="118.0" y="58.419" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Fetch &amp; Decode</text>
+<text x="118.0" y="62.019" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">program counter · 2 loop counters</text>
+<text x="118.0" y="65.019" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">branches use only data from the bus</text>
+<rect x="96" y="75" width="44" height="14" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="118.0" y="80.419" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Anchor Timers</text>
+<text x="118.0" y="84.01899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">t0 · t1 · t2, 20 bit each</text>
+<text x="118.0" y="87.01899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">time table T1 to T14</text>
+<rect x="96" y="95" width="44" height="12" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="118.0" y="100.919" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Value Unit</text>
+<text x="118.0" y="104.51899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">data bit · parity · ack · choice tag</text>
+<rect x="96" y="113" width="44" height="11" rx="1.0" style="fill:#e0384f;stroke:#000000;stroke-width:0.5;stroke-dasharray:0.5,0.5"/>
+<text x="118.0" y="118.419" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#ffffff">Fault Unit</text>
+<text x="118.0" y="122.01899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#ffffff">shift · flip · missing · glitch</text>
+<rect x="96" y="130" width="44" height="11" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="118.0" y="135.419" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Capture</text>
+<text x="118.0" y="139.019" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">SA · SB · K</text>
+<path d="M 102,29 L 102,32 L 91.5,32 L 91.5,60 L 96,60" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 93.354,58.677 L 93.354,61.323 L 94.677,61.323 L 96,60 L 94.677,58.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<text x="92.3" y="50" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:start;fill:#000000">ir</text>
+<path d="M 140,56 L 143,56 L 143,29" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 141.677,31.646 L 144.323,31.646 L 144.323,30.323 L 143,29 L 141.677,30.323 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<text x="142.2" y="50" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:end;fill:#000000">pc</text>
+<path d="M 76,79 L 96,79" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 93.354,77.677 L 93.354,80.323 L 94.677,80.323 L 96,79 L 94.677,77.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 76,99 L 96,99" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 93.354,97.677 L 93.354,100.323 L 94.677,100.323 L 96,99 L 94.677,97.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 96,135 L 85,135 L 85,113 L 76,113" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 78.646,111.677 L 78.646,114.323 L 77.323,114.323 L 76,113 L 77.323,111.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<rect x="158" y="52" width="48" height="40" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="182" y="58.5" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">4 Window Slots</text>
+<text x="182" y="62.3" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">owner · value · at · min · max</text>
+<text x="162.3" y="69.4" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">line 0</text>
+<path d="M 167,68.5 H 203" style="stroke:#9aa3b2;stroke-width:0.25"/>
+<rect x="172" y="67.0" width="14" height="3" style="fill:#ffe0e5;stroke:#e0384f;stroke-width:0.3"/>
+<path d="M 179,66.4 V 70.6" style="stroke:#e0384f;stroke-width:0.6"/>
+<text x="162.3" y="75.0" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">line 1</text>
+<path d="M 167,74.1 H 203" style="stroke:#9aa3b2;stroke-width:0.25"/>
+<rect x="178" y="72.6" width="20" height="3" style="fill:#ffe0e5;stroke:#e0384f;stroke-width:0.3"/>
+<path d="M 184,72.0 V 76.19999999999999" style="stroke:#e0384f;stroke-width:0.6"/>
+<text x="162.3" y="80.60000000000001" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">line 2</text>
+<path d="M 167,79.7 H 203" style="stroke:#9aa3b2;stroke-width:0.25"/>
+<rect x="170" y="78.2" width="10" height="3" style="fill:#ffe0e5;stroke:#e0384f;stroke-width:0.3"/>
+<path d="M 176,77.60000000000001 V 81.8" style="stroke:#e0384f;stroke-width:0.6"/>
+<text x="162.3" y="86.2" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">line 3</text>
+<path d="M 167,85.3 H 203" style="stroke:#9aa3b2;stroke-width:0.25"/>
+<rect x="184" y="83.8" width="17" height="3" style="fill:#ffe0e5;stroke:#e0384f;stroke-width:0.3"/>
+<path d="M 195,83.2 V 87.39999999999999" style="stroke:#e0384f;stroke-width:0.6"/>
+<text x="182" y="90.5" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:1.95px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">box: contract window min to max · bar: drive time at</text>
+<rect x="214" y="52" width="36" height="40" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="232" y="58.5" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.0px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Window Checker</text>
+<text x="232" y="62.5" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">pin time against</text>
+<text x="232" y="65.5" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">min - TOL and max + TOL</text>
+<text x="223.5" y="73" style="font-family:'Liberation Mono','DejaVu Sans Mono',monospace;font-size:2.82px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">EARLY</text>
+<text x="240.5" y="73" style="font-family:'Liberation Mono','DejaVu Sans Mono',monospace;font-size:2.82px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">LATE</text>
+<text x="223.5" y="78" style="font-family:'Liberation Mono','DejaVu Sans Mono',monospace;font-size:2.82px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">MISSING</text>
+<text x="240.5" y="78" style="font-family:'Liberation Mono','DejaVu Sans Mono',monospace;font-size:2.82px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">STRAY</text>
+<text x="223.5" y="83" style="font-family:'Liberation Mono','DejaVu Sans Mono',monospace;font-size:2.82px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">VALUE</text>
+<text x="240.5" y="83" style="font-family:'Liberation Mono','DejaVu Sans Mono',monospace;font-size:2.82px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">CONTEND</text>
+<rect x="158" y="99" width="48" height="13" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="182.0" y="103.919" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Line Drivers</text>
+<text x="182.0" y="107.51899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">own events only, at time 'at'</text>
+<text x="182.0" y="110.51899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">push-pull or open-drain</text>
+<rect x="158" y="122" width="48" height="16" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="182.0" y="128.419" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Edge Detector</text>
+<text x="182.0" y="132.019" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">2-flip-flop synchronizers</text>
+<text x="182.0" y="135.019" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">holds an early change for 7 cycles</text>
+<rect x="220" y="99" width="30" height="39" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="235.0" y="112.419" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.3px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Pin Map</text>
+<text x="235.0" y="116.01899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">4 lines to any</text>
+<text x="235.0" y="119.01899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">of 8 pins</text>
+<text x="235.0" y="122.01899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000"></text>
+<text x="235.0" y="125.01899999999999" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">loopback for</text>
+<text x="235.0" y="128.019" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">the self-test</text>
+<path d="M 140,60 L 158,60" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 155.354,58.677 L 155.354,61.323 L 156.677,61.323 L 158,60 L 156.677,58.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<text x="147" y="58.6" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:start;fill:#000000">arm</text>
+<path d="M 140,82 L 158,82" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 155.354,80.677 L 155.354,83.323 L 156.677,83.323 L 158,82 L 156.677,80.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<text x="146.7" y="80.6" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:start;fill:#000000">time</text>
+<path d="M 140,101 L 149,101 L 149,88 L 158,88" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 155.354,86.677 L 155.354,89.323 L 156.677,89.323 L 158,88 L 156.677,86.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 140,118.5 L 154,118.5 L 154,105.5 L 158,105.5" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 155.354,104.177 L 155.354,106.823 L 156.677,106.823 L 158,105.5 L 156.677,104.177 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 158,135 L 140,135" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 142.646,133.677 L 142.646,136.323 L 141.323,136.323 L 140,135 L 141.323,133.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<text x="149" y="133.6" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">bits</text>
+<path d="M 206,72 L 214,72" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 211.354,70.677 L 211.354,73.323 L 212.677,73.323 L 214,72 L 212.677,70.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 182,92 L 182,99" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 180.677,96.354 L 183.323,96.354 L 183.323,97.677 L 182,99 L 180.677,97.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 206,105.5 L 220,105.5" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 217.354,104.177 L 217.354,106.823 L 218.677,106.823 L 220,105.5 L 218.677,104.177 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 220,131 L 206,131" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 208.646,129.677 L 208.646,132.323 L 207.323,132.323 L 206,131 L 207.323,129.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 206,126 L 210,126 L 210,87 L 214,87" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 211.354,85.677 L 211.354,88.323 L 212.677,88.323 L 214,87 L 212.677,85.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<text x="210.8" y="118" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:start;fill:#000000">edge</text>
+<path d="M 250,118.5 L 262,118.5" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 259.354,117.177 L 259.354,119.823 L 260.677,119.823 L 262,118.5 L 260.677,117.177 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 252.646,117.177 L 252.646,119.823 L 251.323,119.823 L 250,118.5 L 251.323,117.177 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 250,80 L 254.3,80 L 254.3,147 L 76,147" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 78.646,145.677 L 78.646,148.323 L 77.323,148.323 L 76,147 L 77.323,145.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<text x="178" y="146.3" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.1px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">violation record</text>
+<rect x="94" y="154" width="156" height="18" rx="1.0" style="fill:#e0384f;stroke:#000000;stroke-width:0.5;stroke-dasharray:0.5,0.5"/>
+<text x="172.0" y="161.3959" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.23px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#ffffff">Engine 1  (the same RTL, with its own registers, FIFOs, slots, and log)</text>
+<text x="172.0" y="164.9959" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#ffffff">reads the same program memory, so one copy of a program runs as side A and side B</text>
+<text x="172.0" y="167.9959" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#ffffff">not in the one-engine build of gate G2; gate G3 connects it</text>
+<path d="M 250,163 L 262,163" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 259.354,161.677 L 259.354,164.323 L 260.677,164.323 L 262,163 L 260.677,161.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<path d="M 252.646,161.677 L 252.646,164.323 L 251.323,164.323 L 250,163 L 251.323,161.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
+<rect x="24" y="180.5" width="6.5" height="6.5" rx="0" style="fill:#e0384f;stroke:#000000;stroke-width:0.5;stroke-dasharray:0.5,0.5"/>
+<text x="33.5" y="185.4" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.23px;font-weight:normal;font-style:italic;text-anchor:start;fill:#ffffff">Optional, or not connected yet</text>
+<text x="275" y="186" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.82px;font-weight:normal;font-style:normal;text-anchor:end;fill:#000000">shortest reaction: 5 cycles (83 ns), edge at a pin to the next driven edge</text>
+</svg>

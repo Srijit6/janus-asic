@@ -102,11 +102,11 @@ tools/lint.sh                            # lint and synthesis check (needs Veril
 
 ## Architecture
 
-![Block diagram of Janus in four regions. Host side: an SPI host port connects to host registers, a program memory of 128 words of 32 bits in latches, transmit and receive FIFOs, and a violation log. Engine 0, issue: fetch and decode reads the program memory and arms window slots; three anchor timers, a value unit, a fault unit, and capture registers. Engine 0, check and drive: four window slots supply a window checker and line drivers; an edge detector supplies the checker and the capture registers; the checker writes the violation log and the status outputs. Pins: a pin map connects four lines to eight protocol pins, and synchronizers return the line levels. Engine 1 is red and dashed, because it is not connected yet.](docs/images/architecture.png)
+![Block diagram of Janus. A host controller connects by SPI to the host port region: an SPI host port, host registers, an 8-word transmit FIFO and an 8-word receive FIFO, a violation log with 4 records, and status outputs. The host also loads a program memory of 128 words of 32 bits. Instruction issue, at most one instruction per cycle: fetch and decode reads the program memory and arms window slots; anchor timers, a value unit, an optional fault unit, and capture registers. Window check and line drive, every cycle: four window slots supply a window checker and line drivers; a pin map connects four lines to eight protocol pins; an edge detector with synchronizers supplies the checker and the capture registers; violation records go to the log. Engine 1 is red and dashed, because it is not connected yet.](docs/images/architecture.svg)
 
-*Figure 1. Block diagram of `tt_um_srijit6_janus`. Left to right: host side, instruction issue, window check and line
-drive, pins. Red dashed blocks are optional or are not connected yet. Editable source:
-[`docs/images/architecture.svg`](docs/images/architecture.svg), made by
+*Figure 1. Block diagram of `tt_um_srijit6_janus`: host port, instruction issue, and window check with line drive. Red
+blocks with a dashed border are optional or are not connected yet. Files:
+[SVG](docs/images/architecture.svg), [PNG](docs/images/architecture.png). To change it, edit
 [`tools/draw_architecture.py`](tools/draw_architecture.py).*
 
 **Host port (`janus_spi.v`).** The host uses SPI mode 0, at most at 1/8 of the chip clock. The chip samples SCK as data,
