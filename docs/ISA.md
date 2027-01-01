@@ -1,6 +1,6 @@
 # Janus instruction set
 
-Status: approved by the user on 2027-01-01. The Python model runs all programs of section 9. There is no RTL yet.
+Status: approved by the user on 2027-01-01. The Python model runs all programs of section 9. The RTL of one engine agrees with the model in the lockstep test.
 
 ## 1. The idea
 
@@ -465,7 +465,7 @@ The model in `sw/janus/model.py` obeys these rules. The RTL must agree on each c
 
 | Fault | Effect |
 |---|---|
-| shift | Adds a signed number of cycles to `at` |
+| shift | Adds a signed number of cycles to `at`. If a level window closes before the new time, the engine does not drive this value. |
 | flip | Inverts the driven value of a level |
 | missing | Does not drive. The saboteur continues as if the edge occurred at `at`. |
 | glitch | Inverts the line for 4 cycles, a given number of cycles after the drive. It has no effect on a `z` event. `halt` cancels it. |

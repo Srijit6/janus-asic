@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 850" width="1640" height="850" font-family="DejaVu Sans, Arial, sans-serif"><defs><marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2933"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker></defs><rect width="1640" height="850" fill="#ffffff"/><rect x="20" y="60" width="390" height="740" rx="10" fill="#f3f6fa" stroke="#c5ced8"/>
+<text x="215.0" y="86" font-size="16" font-weight="bold" fill="#1d5fa8" text-anchor="middle">HOST SIDE</text>
+<rect x="430" y="60" width="400" height="630" rx="10" fill="#eef5ee" stroke="#c5ced8"/>
+<text x="630.0" y="86" font-size="16" font-weight="bold" fill="#1d5fa8" text-anchor="middle">ENGINE 0: ISSUE</text>
+<rect x="850" y="60" width="440" height="630" rx="10" fill="#fdf6ea" stroke="#c5ced8"/>
+<text x="1070.0" y="86" font-size="16" font-weight="bold" fill="#1d5fa8" text-anchor="middle">ENGINE 0: CHECK AND DRIVE, EACH CYCLE</text>
+<rect x="1310" y="60" width="310" height="740" rx="10" fill="#f3f6fa" stroke="#c5ced8"/>
+<text x="1465.0" y="86" font-size="16" font-weight="bold" fill="#1d5fa8" text-anchor="middle">PINS</text>
+<text x="820" y="36" font-size="20" font-weight="bold" fill="#1f2933" text-anchor="middle">Janus: tt_um_srijit6_janus, one clock domain, 60 MHz</text>
+<rect x="40" y="110" width="350" height="90" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="215.0" y="141.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">SPI host port</text>
+<text x="215.0" y="161.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">mode 0, SCK at most clk / 8</text>
+<text x="215.0" y="180.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">ui[2:0], uo[0]</text>
+<rect x="80" y="250" width="310" height="80" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="235.0" y="276.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Host registers</text>
+<text x="235.0" y="296.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">role, tolerance, pin map, fault,</text>
+<text x="235.0" y="315.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">start and recovery address</text>
+<rect x="80" y="380" width="310" height="100" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="235.0" y="416.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Program memory</text>
+<text x="235.0" y="436.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">128 words of 32 bits, latches</text>
+<text x="235.0" y="455.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">one read port for each engine</text>
+<rect x="80" y="530" width="310" height="80" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="235.0" y="565.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Transmit and receive FIFOs</text>
+<text x="235.0" y="585.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">8 words of 10 bits each</text>
+<rect x="80" y="655" width="310" height="95" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="235.0" y="688.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Violation log</text>
+<text x="235.0" y="708.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">4 records: event address, line,</text>
+<text x="235.0" y="727.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">cause, time error in cycles</text>
+<polyline points="58,200 58,290 80,290" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="58,200 58,430 80,430" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="58,200 58,570 80,570" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)" marker-start="url(#k)"/>
+<polyline points="58,200 58,702 80,702" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)" marker-start="url(#k)"/>
+<rect x="460" y="110" width="340" height="100" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="630.0" y="146.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Fetch and decode</text>
+<text x="630.0" y="166.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">program counter, 2 loop counters,</text>
+<text x="630.0" y="185.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">branch on captured bits only</text>
+<rect x="460" y="250" width="340" height="80" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="630.0" y="285.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Anchor timers t0, t1, t2</text>
+<text x="630.0" y="305.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">20 bits each; time table T1 to T14</text>
+<rect x="460" y="370" width="340" height="90" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="630.0" y="401.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Value unit</text>
+<text x="630.0" y="421.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">data bit, parity, acknowledge,</text>
+<text x="630.0" y="440.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">choice tag</text>
+<rect x="460" y="500" width="340" height="75" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#c0392b" stroke-dasharray="7 4"/>
+<text x="630.0" y="533.0" font-size="16" font-weight="bold" fill="#c0392b" text-anchor="middle">Fault unit (SABOTEUR)</text>
+<text x="630.0" y="553.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">shift, flip, missing, glitch</text>
+<rect x="460" y="605" width="340" height="57" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="630.0" y="629.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Capture registers</text>
+<text x="630.0" y="649.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">SA, SB, K</text>
+<rect x="880" y="110" width="380" height="110" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="1070.0" y="151.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Four window slots, one for each line</text>
+<text x="1070.0" y="171.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">owner, value, drive time (at),</text>
+<text x="1070.0" y="190.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">contract window (min, max)</text>
+<rect x="880" y="270" width="380" height="110" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="1070.0" y="301.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Window checker</text>
+<text x="1070.0" y="321.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">pin time against min - TOL and max + TOL</text>
+<text x="1070.0" y="340.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">EARLY  LATE  MISSING</text>
+<text x="1070.0" y="359.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">STRAY  VALUE  CONTEND</text>
+<rect x="880" y="430" width="380" height="80" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="1070.0" y="465.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Edge detector</text>
+<text x="1070.0" y="485.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">holds an early change for 7 cycles</text>
+<rect x="880" y="560" width="380" height="90" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="1070.0" y="591.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Line drivers</text>
+<text x="1070.0" y="611.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">drive own events only, at the time 'at'</text>
+<text x="1070.0" y="630.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">push-pull or open-drain</text>
+<rect x="1340" y="110" width="260" height="90" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="1470.0" y="141.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Status outputs</text>
+<text x="1470.0" y="161.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">interrupt, violation, running,</text>
+<text x="1470.0" y="180.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">trigger out: uo[7:1]</text>
+<rect x="1340" y="430" width="260" height="80" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="1470.0" y="465.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Synchronizers</text>
+<text x="1470.0" y="485.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">2 flip-flops for each line</text>
+<rect x="1340" y="560" width="260" height="90" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="1470.0" y="591.0" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Pin map</text>
+<text x="1470.0" y="611.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">4 lines to any of 8 pins</text>
+<text x="1470.0" y="630.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">loopback for the self-test</text>
+<rect x="1340" y="700" width="260" height="70" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#1f2933"/>
+<text x="1470.0" y="730.5" font-size="16" font-weight="bold" fill="#1f2933" text-anchor="middle">Protocol pins</text>
+<text x="1470.0" y="750.5" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">uio[7:0]</text>
+<rect x="430" y="715" width="860" height="85" rx="5" fill="#ffffff" stroke-width="1.6" stroke="#c0392b" stroke-dasharray="7 4"/>
+<text x="860.0" y="753.0" font-size="16" font-weight="bold" fill="#c0392b" text-anchor="middle">Engine 1: the same RTL with its own registers, FIFOs, slots, and log</text>
+<text x="860.0" y="773.0" font-size="13.5" font-weight="normal" fill="#1f2933" text-anchor="middle">It reads the same program memory. It is not in the one-engine build (gate G2); gate G3 connects it.</text>
+<polyline points="390,430 420,430 420,160 460,160" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)" marker-start="url(#k)"/>
+<polyline points="390,290 460,290" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="390,550 420,550 420,440 460,440" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="460,634 440,634 440,592 390,592" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="800,160 880,160" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<text x="840" y="152" font-size="13" font-weight="normal" fill="#6b7785" text-anchor="middle">arm</text>
+<polyline points="800,310 880,310" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<text x="816" y="302" font-size="13" font-weight="normal" fill="#6b7785" text-anchor="middle">time</text>
+<polyline points="800,400 840,400 840,200 880,200" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="800,538 840,538 840,590 880,590" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#r)"/>
+<polyline points="880,470 820,470 820,634 800,634" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="880,360 862,360 862,676 390,676" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="1070,220 1070,270" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="1070,430 1070,380" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="1260,165 1276,165 1276,585 1260,585" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="1260,330 1300,330 1300,155 1340,155" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="1340,470 1260,470" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="1260,620 1340,620" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="1470,560 1470,510" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)"/>
+<polyline points="1470,650 1470,700" fill="none" stroke="#1f2933" stroke-width="1.8" marker-end="url(#k)" marker-start="url(#k)"/>
+<polyline points="1290,757 1324,757 1324,638 1340,638" fill="none" stroke="#c0392b" stroke-width="1.8" stroke-dasharray="7 4" marker-end="url(#r)"/>
+<text x="40" y="832" font-size="14" font-weight="normal" fill="#6b7785" text-anchor="start">Solid: in the one-engine build.   Red dashed: optional, or not connected yet.   Each arrow is a data path; the clock, the reset, and the control signals are not shown.</text></svg>
