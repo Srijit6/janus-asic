@@ -1,0 +1,38 @@
+# One proof for each task: run formal/run.py, or `sby -f engine.sby TASK`
+[tasks]
+--pycode-begin--
+T = [("p12", "P12", 0, 0), ("cover", "COVER", 0, 0)]
+for l in range(4):
+    T.append((f"state_{l}", "FACTS", l, 0xFF83))
+    T += [(f"{n}_{l}", "FACTS", l, 1 << b) for b, n in ((2, "early"), (3, "late"), (4, "close"), (5, "gone"), (6, "due"), (7, "sat"))]
+    T += [(f"p3_{l}", "P3", l, 0), (f"p78_{l}", "P78", l, 0)]
+for n, *_ in T:
+    output(n)
+--pycode-end--
+
+[options]
+~cover: mode prove
+~cover: depth 1
+cover: mode cover
+cover: depth 12
+
+[engines]
+smtbmc yices
+
+[script]
+--pycode-begin--
+T = [("p12", "P12", 0, 0), ("cover", "COVER", 0, 0)]
+for l in range(4):
+    T.append((f"state_{l}", "FACTS", l, 0xFF83))
+    T += [(f"{n}_{l}", "FACTS", l, 1 << b) for b, n in ((2, "early"), (3, "late"), (4, "close"), (5, "gone"), (6, "due"), (7, "sat"))]
+    T += [(f"p3_{l}", "P3", l, 0), (f"p78_{l}", "P78", l, 0)]
+for n, g, l, s in T:
+    output(f"{n}: read -formal -DJANUS_FORMAL -DJANUS_PROPS -DJANUS_FSTATE=1800 -DTASK_{g} -DLINE={l} -DSEL=16'd{s} -sv janus_engine.sv janus_fifo.v")
+--pycode-end--
+prep -top janus_engine
+async2sync
+
+[files]
+../src/janus_engine.sv
+../src/janus_fifo.v
+engine_props.svh

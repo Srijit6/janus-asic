@@ -1,0 +1,14 @@
+x
+e_re
+e_we
+e_addr
+e_wdata
+u.re
+u.we
+u.addr
+u.wdata
+u.rdata
+u._unused
+u.u_tx.push
+u.u_tx.din
+u.u_rx.pop

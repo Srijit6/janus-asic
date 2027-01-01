@@ -16,6 +16,9 @@ module janus_fifo #(
     output wire         full,
     output wire         empty,
     output reg  [  L:0] count
+`ifdef JANUS_FORMAL
+    , output wire [(W<<L)+3*L:0] f_state
+`endif
 );
   reg [W-1:0] mem[0:(1<<L)-1];
   reg [L-1:0] rp, wp;
@@ -45,4 +48,15 @@ module janus_fifo #(
       if (do_pop) rp <= rp + 1'b1;
       count <= count + {{L{1'b0}}, do_push} - {{L{1'b0}}, do_pop};
     end
+
+`ifdef JANUS_FORMAL
+  wire [(W<<L)-1:0] f_mem;
+  genvar f;
+  generate
+    for (f = 0; f < (1 << L); f = f + 1) begin : g_f
+      assign f_mem[W*f+:W] = mem[f];
+    end
+  endgenerate
+  assign f_state = {f_mem, rp, wp, count};
+`endif
 endmodule

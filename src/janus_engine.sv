@@ -29,6 +29,9 @@ module janus_engine (
     output wire        rx_ready,
     output wire        tx_space,
     output reg         mark_pulse
+`ifdef JANUS_FORMAL
+    , output wire [`JANUS_FSTATE-1:0] f_state
+`endif
 );
   // Instruction set (docs/ISA.md section 8)
   localparam OP_HALT = 3'd0, OP_EDGE = 3'd1, OP_LEVEL = 3'd2, OP_ALT = 3'd3;
@@ -102,15 +105,24 @@ module janus_engine (
   wire tx_ok = ~tx_empty;
   wire rx_ok = ~rx_full;
 
+`ifdef JANUS_FORMAL
+  wire [89:0] f_tx, f_rx;
+`endif
   janus_fifo #(.W(10), .L(3)) u_tx (
       .clk(clk), .rst_n(rst_n), .flush(stop),
       .push(we && addr == 5'h13), .din(wdata[9:0]), .pop(tx_pop),
       .dout(tx_word), .full(tx_full), .empty(tx_empty), .count(tx_count)
+`ifdef JANUS_FORMAL
+      , .f_state(f_tx)
+`endif
   );
   janus_fifo #(.W(10), .L(3)) u_rx (
       .clk(clk), .rst_n(rst_n), .flush(stop),
       .push(rx_push), .din(rx_din), .pop(re && addr == 5'h14),
       .dout(rx_word), .full(rx_full), .empty(rx_empty), .count(rx_count)
+`ifdef JANUS_FORMAL
+      , .f_state(f_rx)
+`endif
   );
 
   // ---------------------------------------------------------------- engine state
@@ -164,15 +176,16 @@ module janus_engine (
   wire [3:0] lvl = s2;
   wire [3:0] chg = s2 ^ prev;
   reg [3:0][19:0] tr;  // anchor timer of the slot
-  reg [3:0][21:0] d_min, d_max, d_late;  // pin time - min, pin time - max; d_min and d_late: of the change
   always @* begin : slot_time
     integer a;
-    for (a = 0; a < 4; a = a + 1) begin
-      tr[a] = s_ref[a] == 2'd0 ? t[0] : s_ref[a] == 2'd1 ? t[1] : t[2];
-      d_min[a] = {2'b00, tr[a]} - 22'd2 - {19'd0, page[a]} - {2'b00, s_min[a]};
-      d_late[a] = {2'b00, tr[a]} - 22'd2 - {19'd0, page[a]} - {2'b00, s_max[a]};
-      d_max[a] = {2'b00, tr[a]} - 22'd2 - {2'b00, s_max[a]};
-    end
+    for (a = 0; a < 4; a = a + 1) tr[a] = s_ref[a] == 2'd0 ? t[0] : s_ref[a] == 2'd1 ? t[1] : t[2];
+  end
+
+  // Value of an anchor that this slot sets to its scheduled time. `at` of a quiet slot is its `max`.
+  reg [3:0][19:0] slot_anchor;
+  always @* begin : slot_set
+    integer a;
+    for (a = 0; a < 4; a = a + 1) slot_anchor[a] = clamp20({3'd0, tr[a]} - {3'd0, s_at[a]} + 23'd1);
   end
 
   // The comparisons of a slot are registers. They are calculated one cycle before, from the next values of the timers
@@ -275,6 +288,7 @@ module janus_engine (
   reg [2:0] v_cause;
   reg [6:0] v_pc;
   reg [15:0] v_err;
+  reg v_time, v_late;  // the time error is not `v_err`, but the pin time of the change minus `min` or `max`
   reg [2:0][19:0] t_inc;
   reg close;
   integer l, m;
@@ -291,6 +305,13 @@ module janus_engine (
       v_pc = at_pc;
       v_err = err;
     end
+  endtask
+  task violation_time(input [1:0] line, input late);
+    if (!vio) begin
+      v_time = 1'b1;
+      v_late = late;
+    end
+    violation(line, late ? C_LATE : C_EARLY, 16'd0);
   endtask
 
   always @* begin
@@ -336,6 +357,8 @@ module janus_engine (
     v_cause = 3'd0;
     v_pc = 7'd0;
     v_err = 16'd0;
+    v_time = 1'b0;
+    v_late = 1'b0;
     done = 1'b0;
     done_alt = 1'b0;
     done_line = 2'd0;
@@ -390,12 +413,12 @@ module janus_engine (
           if (is_close[l] || is_sat[l]) begin
             done = 1'b1;
             done_line = l[1:0];
-            done_anchor = clamp20($signed(d_max[l]) + 23'sd3);
+            done_anchor = slot_anchor[l];
           end
         end else if ((chg[l] || pend[l]) && (!s_vk[l] || lvl[l] == s_v[l])) begin
           if (self_check || !s_mine[l]) begin
-            if (is_early[l]) violation(l[1:0], C_EARLY, sat16(d_min[l]));
-            else if (!s_inf[l] && is_late[l]) violation(l[1:0], C_LATE, sat16(d_late[l]));
+            if (is_early[l]) violation_time(l[1:0], 1'b0);
+            else if (!s_inf[l] && is_late[l]) violation_time(l[1:0], 1'b1);
           end
           done = 1'b1;
           done_line = l[1:0];
@@ -433,9 +456,9 @@ module janus_engine (
       pend_n[l] = 1'b0;
       if (busy0[l] && s_level[l]) begin
         if (pend[l] && is_early[l] && old_v) violation_at(l[1:0], C_STRAY, {3'd0, old_err}, old_pc);
-        if (chg[l] && is_early[l] && (self_check || !s_mine[l])) violation(l[1:0], C_EARLY, sat16(d_min[l]));
+        if (chg[l] && is_early[l] && (self_check || !s_mine[l])) violation_time(l[1:0], 1'b0);
         if ((chg[l] || pend[l]) && !s_next[l] && is_late[l] && (self_check || !s_mine[l]))
-          violation(l[1:0], C_LATE, sat16(d_late[l]));
+          violation_time(l[1:0], 1'b1);
         close = (s_next[l] ? done : is_close[l] || is_sat[l]) || s_force[l];
         if (close && s_cap[l] && captured[s_side[l]]) begin
           close = 1'b0;
@@ -451,7 +474,7 @@ module janus_engine (
           if (s_xk[l] && lvl[l] != s_x[l] && (self_check || !s_mine[l])) violation(l[1:0], C_VALUE, 16'd0);
           if (s_mine[l] && s_vk[l] && !s_ab[l] && lvl[l] != s_v[l]) violation(l[1:0], C_CONTEND, 16'd0);
           if (s_set[l] != 0)
-            t_n[s_set[l]-2'd1] = clamp20({3'd0, tr[l]} - {3'd0, s_at[l]} + 23'd1);
+            t_n[s_set[l]-2'd1] = slot_anchor[l];
           sb_n[l] = 1'b0;
           s_age_n[l] = 12'd0;
           free_n[l] = s_z[l];
@@ -761,14 +784,14 @@ module janus_engine (
   wire [2:0] pg_arm = chg[i_line] ? 3'd1 : page[i_line] + 3'd1;
   wire [5:0] c_arm = compare(t_arm, page_n[i_line] != 3'd0, pg_arm, x_fat ? x_fault : x_at, x_min, x_max, tol,
                              gone_limit);
+  // Only a new slot can have a held change: a slot that is open examines each change in the cycle of the change.
   reg [3:0][5:0] c_n;
   integer c;
   always @* begin : next_compare
     integer a;
     for (a = 0; a < 4; a = a + 1)
       c_n[a] = (arm && i_line == a[1:0]) ? c_arm :
-               compare(s_ref[a] == 2'd0 ? t_n[0] : s_ref[a] == 2'd1 ? t_n[1] : t_n[2], page_n[a] != 3'd0,
-                       chg[a] ? 3'd1 : page[a] + 3'd1, s_fat[a] ? fault_at : s_at[a], s_min[a], s_max[a], tol, gone_limit);
+               compare(s_ref[a] == 2'd0 ? t_n[0] : s_ref[a] == 2'd1 ? t_n[1] : t_n[2], 1'b0, 3'd0, s_fat[a] ? fault_at : s_at[a], s_min[a], s_max[a], tol, gone_limit);
   end
   always @(posedge clk or negedge rst_n)
     if (!rst_n) {is_sat, is_due, is_gone, is_close, is_late, is_early} <= {20'hFFFFF, 4'd0};
@@ -820,7 +843,7 @@ module janus_engine (
       s_set[i_line] <= i_set;
       s_target[i_line] <= i_target;
       s_pc[i_line] <= pc;
-      s_at[i_line] <= x_at;
+      s_at[i_line] <= i_quiet ? x_max : x_at;
       s_min[i_line] <= x_min;
       s_max[i_line] <= x_max;
       s_fat[i_line] <= x_fat;
@@ -828,12 +851,14 @@ module janus_engine (
     end
 
   // ---------------------------------------------------------------- violation log and read port
+  // One subtraction for all lines: only the first violation of a cycle is stored
+  wire [21:0] v_diff = {2'b00, tr[v_line]} - 22'd2 - {19'd0, page[v_line]} - {2'b00, v_late ? s_max[v_line] : s_min[v_line]};
   wire [27:0] log_word;
   wire log_full, log_empty;
   wire [2:0] log_count;
   janus_fifo #(.W(28), .L(2)) u_log (
       .clk(clk), .rst_n(rst_n), .flush(stop),
-      .push(vio), .din({v_line, v_cause, v_pc, v_err}), .pop(re && addr == 5'h15),
+      .push(vio), .din({v_line, v_cause, v_pc, v_time ? sat16(v_diff) : v_err}), .pop(re && addr == 5'h15),
       .dout(log_word), .full(log_full), .empty(log_empty), .count(log_count)
   );
   always @(posedge clk or negedge rst_n)
@@ -855,4 +880,8 @@ module janus_engine (
     endcase
 
   wire _unused = &{log_full, log_count, wdata[31:25], 1'b0};
+
+`ifdef JANUS_FORMAL
+`include "engine_props.svh"
+`endif
 endmodule
