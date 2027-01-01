@@ -1,4 +1,4 @@
-# P5: run with `yosys formal/core.ys` from the top directory. The signals in core.skip are the host port, engine 1, and the
+# P5: run with `formal/run.py 1 core`, which makes core.skip from core.common and the names in engine 1. The signals in core.skip are the host port, engine 1, and the
 # signals that combine both engines: they are different, and the proof does not use them.
 read_verilog -sv -Iformal -DJANUS_SIM src/janus_core.sv src/janus_engine.sv src/janus_fifo.v src/janus_store.sv formal/core_side.sv
 hierarchy -top core_side

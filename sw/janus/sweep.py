@@ -48,26 +48,28 @@ async def bit_rate(test, time, cycles, tols):
 
 
 def events(p):
-    """The events of A with a time window: (address, line, at, min, max), in cycles. max is None if there is no limit."""
+    """The events of A with a time window: (address, line, at, min, max), in cycles. max is None if there is no limit.
+    The first event of the program is not in the list: it has no earlier edge as a reference."""
     t = [time_decode(x) for x in p.times]
     out = []
-    for pc, w in enumerate(p.words):
+    for pc, w in enumerate(p.words[2:], 2):
         d = decode(w)
         if d["op"] in (EDGE, LEVEL, ALT) and d["owner"] == OWN_A and not d.get("quiet"):
             out.append((pc, d["line"], t[d["at"]], t[d["min"]], None if d["max"] == T_INF else t[d["max"]]))
     return out
 
 
-async def edge_margin(test, pc, at, limit):
+async def edge_margin(test, pc, at, limit, count=0):
     """Move one edge of A with the shift fault. Returns the first and the last drive time that B accepts, in cycles.
 
+    `count` selects the occurrence. An alternative of a choice also counts when the tag selects a different one.
     The search starts at the programmed time and stops at 0 and at `limit`. It is a linear search, because a binary search
     would hide a hole in the range."""
     ends = []
     for step, stop in ((-1, 0), (1, limit)):
         x = at
         while x != stop:
-            await test.chip.fault(0, "shift", pc, 0, x + step - at)
+            await test.chip.fault(0, "shift", pc, count, x + step - at)
             if (await test.run())[0] != PASS:
                 break
             x += step

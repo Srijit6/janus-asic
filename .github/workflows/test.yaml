@@ -52,3 +52,23 @@ jobs:
             test/tb.fst
             test/results.xml
             test/output/*
+
+  outside:
+    # The chip against bus models that other people wrote, and the waveforms against the sigrok decoders
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y iverilog sigrok-cli
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: pip install -r test/outside/requirements.txt
+      - run: python test/outside/run.py
+
+  proofs:
+    # Properties P1 to P8, see docs/VERIFICATION.md
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: YosysHQ/setup-oss-cad-suite@v4
+      - run: python3 formal/run.py 4

@@ -18,3 +18,4 @@ results.xml
 
 # Proofs
 formal/*/
+formal/core.skip

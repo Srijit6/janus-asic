@@ -39,7 +39,8 @@ async def measure(dut):
                            [[(1, 0x5C), (1, 0xE7), (2, 1)], [(0, 0x9F), (0, 0x31), (2, 1)]], 1300)
         names = {v: k for k, v in p.lines.items()}
         pc, line, at, lo, hi = sweep.events(p)[int(JOB[1])]
+        count = int(names[line] == "CS")             # the host selects CS rise at the second choice
         await t.setup()
         assert (await t.run())[0] == sweep.PASS
-        out = [[pc, names[line], at, lo, hi, *await sweep.edge_margin(t, pc, at, at + 30)]]
+        out = [[pc, names[line], at, lo, hi, *await sweep.edge_margin(t, pc, at, at + 30, count)]]
     (OUT / f"{'_'.join(JOB)}.json").write_text(json.dumps(out))
