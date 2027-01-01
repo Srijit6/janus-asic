@@ -96,7 +96,7 @@ class Engine:
     def step(self, pinlevels):
         self._violated = False
         t0 = list(self.t)                       # timers of this cycle
-        tn = [min(x + 1, TIMER_MAX) for x in t0]
+        tn = [x + 1 if x < TIMER_MAX else x for x in t0]
         lvl, chg = list(self.s2), [a != b for a, b in zip(self.s2, self.prev)]
         was_busy = [s.busy for s in self.slot]
         was_state = self.state
