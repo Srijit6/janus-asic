@@ -52,7 +52,7 @@ On the RTL with two engines, after the corrections of decision 29 (2027-01-02):
 
 | Check | Result |
 |---|---|
-| Model tests | 104 tests pass |
+| Model tests | 103 tests pass |
 | Duality | 10 000 random programs (seeds 50000 to 59999): no violation without a fault. A shifted edge gave the correct record. |
 | Lockstep | 455 seeds for each of 4 random tests (40000 to 40174 and 60000 to 60279), 4 protocols in 3 roles, and 13 directed cases: no difference in any cycle |
 | Chip tests | 12 of 12 pass. 5 of them use the loopback. |
