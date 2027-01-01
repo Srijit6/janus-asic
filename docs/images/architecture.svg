@@ -186,14 +186,14 @@
 <path d="M 250,80 L 254.3,80 L 254.3,147 L 76,147" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
 <path d="M 78.646,145.677 L 78.646,148.323 L 77.323,148.323 L 76,147 L 77.323,145.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
 <text x="178" y="146.3" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.1px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">violation record</text>
-<rect x="94" y="154" width="156" height="18" rx="1.0" style="fill:#e0384f;stroke:#000000;stroke-width:0.5;stroke-dasharray:0.5,0.5"/>
-<text x="172.0" y="161.3959" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.23px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#ffffff">Engine 1  (the same RTL, with its own registers, FIFOs, slots, and log)</text>
-<text x="172.0" y="164.9959" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#ffffff">reads the same program memory, so one copy of a program runs as side A and side B</text>
-<text x="172.0" y="167.9959" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#ffffff">not in the one-engine build of gate G2; gate G3 connects it</text>
+<rect x="94" y="154" width="156" height="18" rx="1.0" style="fill:#ffffff;stroke:#000000;stroke-width:0.5"/>
+<text x="172.0" y="161.3959" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.23px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">Engine 1  (the same RTL, with its own registers, FIFOs, slots, and log)</text>
+<text x="172.0" y="164.9959" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">reads the same program memory, so one copy of a program runs as side A and side B</text>
+<text x="172.0" y="167.9959" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.47px;font-weight:normal;font-style:normal;text-anchor:middle;fill:#000000">in loopback, the two engines see only each other, and the pins are released</text>
 <path d="M 250,163 L 262,163" style="fill:none;stroke:#000000;stroke-width:0.2646"/>
 <path d="M 259.354,161.677 L 259.354,164.323 L 260.677,164.323 L 262,163 L 260.677,161.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
 <path d="M 252.646,161.677 L 252.646,164.323 L 251.323,164.323 L 250,163 L 251.323,161.677 Z" style="fill:#ffffff;stroke:#000000;stroke-width:0.2646"/>
 <rect x="24" y="180.5" width="6.5" height="6.5" rx="0" style="fill:#e0384f;stroke:#000000;stroke-width:0.5;stroke-dasharray:0.5,0.5"/>
-<text x="33.5" y="185.4" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.23px;font-weight:normal;font-style:italic;text-anchor:start;fill:#ffffff">Optional, or not connected yet</text>
+<text x="33.5" y="185.4" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:4.23px;font-weight:normal;font-style:italic;text-anchor:start;fill:#ffffff">Fault injection: off in normal operation</text>
 <text x="275" y="186" style="font-family:'Liberation Sans',Arial,sans-serif;font-size:2.82px;font-weight:normal;font-style:normal;text-anchor:end;fill:#000000">shortest reaction: 5 cycles (83 ns), edge at a pin to the next driven edge</text>
 </svg>

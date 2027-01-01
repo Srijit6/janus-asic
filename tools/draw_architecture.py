@@ -162,11 +162,11 @@ text(178, 146.3, "violation record", 2.1)
 # Engine 1
 box(94, 154, 250, 172, "Engine 1  (the same RTL, with its own registers, FIFOs, slots, and log)",
     "reads the same program memory, so one copy of a program runs as side A and side B",
-    "not in the one-engine build of gate G2; gate G3 connects it", size=4.23, optional=True)
+    "in loopback, the two engines see only each other, and the pins are released", size=4.23)
 wire((250, 163), (262, 163), both=True)
 
 rect(24, 180.5, 30.5, 187, RED, 0, dash=True)
-text(33.5, 185.4, "Optional, or not connected yet", 4.23, italic=True, anchor="start", fill="#ffffff")
+text(33.5, 185.4, "Fault injection: off in normal operation", 4.23, italic=True, anchor="start", fill="#ffffff")
 text(275, 186, "shortest reaction: 5 cycles (83 ns), edge at a pin to the next driven edge", 2.82, anchor="end")
 
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="280mm" height="192mm" viewBox="0 0 280 192" version="1.1">\n'
