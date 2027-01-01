@@ -186,3 +186,15 @@ def test_change_after_a_closed_window_is_found():
                         2: lambda c: None})
         bus.step(300)
         assert bool(e.log) == bad, (delay, e.log)
+
+
+def test_loop_counter_has_8_bits():
+    """Lockstep seed 8092. Two loops use one counter, and the second loop has the smaller `n`: the counter must go
+    through 255 to 0, as in the RTL. Before the correction the model counted without a limit."""
+    words = [encode(LOOP, ctr=0, n=5, target=2), encode(HALT), encode(LOOP, ctr=0, n=1, target=2), encode(HALT)]
+    e = Engine(words, [0] * 16, role=B, name=B)
+    bus = Bus([e], {l: lambda c: None for l in range(4)})
+    bus.step(200)
+    assert e.state != "HALT" and max(e.ctr) <= 255
+    bus.step(100)
+    assert e.state == "HALT"

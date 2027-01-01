@@ -202,7 +202,7 @@ The first data bit puts SDA at the necessary level. The choice then shows its me
 
 | Instruction | Function |
 |---|---|
-| `loop c, n -> label` | Do the body `n` times (1 to 256). The counter resets itself at the end. |
+| `loop c, n -> label` | Do the body `n` times (1 to 256). The counter resets itself at the end. A counter has 8 bits: if a jump leaves a loop and another loop with a smaller `n` uses the same counter, the counter continues to 255 and then starts at 0. |
 | `br A.i == v -> label` | Branch on a captured bit of side A. `i = 0` is the most recent bit. Also `B.i` and `K`. |
 | `jmp label` | Branch always. |
 | `end X` | End of the word of side X. X deletes its transmit word. Each other role stores the captured word. |

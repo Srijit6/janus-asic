@@ -315,7 +315,7 @@ class Engine:
                 self.ctr[d["ctr"]] = 0
                 self.pc = nxt
             else:
-                self.ctr[d["ctr"]] += 1
+                self.ctr[d["ctr"]] = (self.ctr[d["ctr"]] + 1) & 0xFF  # 8 bits, as in the RTL
                 self.pc = d["target"]
             return
         if op == BR:
