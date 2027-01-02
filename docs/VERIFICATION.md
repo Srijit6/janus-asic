@@ -58,11 +58,11 @@ On the RTL with two engines, after the changes of decision 31 (2027-01-02):
 | Chip tests | 12 of 12 pass. 5 of them use the loopback. |
 | Outside models | cocotbext-uart, cocotbext-i2c, and cocotbext-spi (modes 0 to 3), in both directions: 6 of 6 tests pass. The sigrok decoders give the correct bytes for 12 of 12 waveforms. |
 | Proofs | 41 of 41 tasks pass |
-| Defect test | 37 defects. The tests found 34 in the first run: 31 by lockstep, 1 by a chip test, and 2 by a proof. |
+| Defect test | 37 defects, and the tests find all of them: 33 by lockstep, 2 by a chip test, and 2 by a proof. |
 | Margins | `docs/data/margin_uart.csv` and `docs/data/margin_spi.csv`. Each measured SPI limit is equal to the limit in the program. |
 
-The defect test showed three gaps: no test found a flip fault without effect, `wait rx` that does not wait, and a trigger that
-starts an engine without an edge. We added a test for each one, and the tests now find all 37 defects.
+The first run of the defect test found 34 of 37. It showed three gaps: no test found a flip fault without effect, `wait rx` that does not wait, and a trigger that
+starts an engine without an edge. We added a test for each one.
 
 The SPI target of cocotbext-spi changes MOSI after the last clock edge while CS is still low. The program does not permit this, and
 Janus records it. Thus the data of this test ends with a 0 bit.

@@ -24,7 +24,7 @@ DEFECTS = [
     (E, "compare[0] = held ? x < lo_held : x < lo;", "compare[0] = x < lo;", "a held change uses the time of now"),
     (E, "- 22'd2 - {19'd0, q_age}", "- 22'd2", "the log ignores the age of a held change"),
     (E, "done_anchor = 20'd3 + {17'd0, age[l]};", "done_anchor = 20'd3;", "the anchor ignores the age of a held change"),
-    (E, "? sat16(v_diff) : v_err", "? v_diff[15:0] : v_err", "no saturation of the time error"),
+    (E, "? sat16(v_diff) : q_err", "? v_diff[15:0] : q_err", "no saturation of the time error"),
     (E, "page[l] == 3'd7", "page[l] == 3'd6", "a change is held for 6 cycles and not 7"),
     (E, "if (!i_mine && !i_quiet && oe[i_line] && !od[i_line]) oe_n[i_line] = 1'b0;", "", "a push-pull line is not released for the other side"),
     (E, "wire role_owner = role != ROLE_REF &&", "wire role_owner =", "a referee is an owner"),
