@@ -55,7 +55,7 @@ module janus_read (
     for (b = 0; b < 32; b = b + 1) begin : g_bit
       wire [31:0] m1;
       wire [7:0] m2;
-      wire [1:0] m3;
+      wire [1:0] m3, m4;
       for (i = 0; i < 32; i = i + 1) begin : g_1
         sg13cmos5l_mux4_1 u (.A0(mem[32*(4*i)+b]), .A1(mem[32*(4*i+1)+b]), .A2(mem[32*(4*i+2)+b]),
                              .A3(mem[32*(4*i+3)+b]), .S0(a[0]), .S1(a[1]), .X(m1[i]));
@@ -65,8 +65,10 @@ module janus_read (
       end
       for (i = 0; i < 2; i = i + 1) begin : g_3
         sg13cmos5l_mux4_1 u (.A0(m2[4*i]), .A1(m2[4*i+1]), .A2(m2[4*i+2]), .A3(m2[4*i+3]), .S0(a[4]), .S1(a[5]), .X(m3[i]));
+        // The wire to the last gate can cross the chip, and the multiplexer cell has only the weak size
+        sg13cmos5l_buf_4 u_buf (.A(m3[i]), .X(m4[i]));
       end
-      assign q[b] = a[6] ? m3[1] : m3[0];
+      assign q[b] = a[6] ? m4[1] : m4[0];
     end
   endgenerate
 `endif
