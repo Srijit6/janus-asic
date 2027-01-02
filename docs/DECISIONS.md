@@ -79,3 +79,8 @@
   "skip ROM", "convert", and "read scratchpad", but not for each command of each 1-Wire device.
 - The sigrok decoder for PS/2 gives a word only at the next fall of CLK, and does not use this fall for the next word. Thus the test
   writes one waveform file for each word.
+
+## 34. Merge into `main` (2027-01-02)
+
+- All checks passed for `submittable-2`. Thus `dev` is now in `main`, as decision 30 permits. Decision 30 describes the state before the merge.
+- We removed the branches of the layout trials. Their results are in `docs/PPA.md`.

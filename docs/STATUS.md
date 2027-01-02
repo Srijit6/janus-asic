@@ -10,7 +10,7 @@ Date: 2027-01-02. Branch: `main`. All mandatory work is complete. The user submi
 | G3 | | Passed on 2027-01-02 (tag `submittable-2`, commit 2f634e7). Two engines, fault unit, and loopback: GDS, DRC, LVS, precheck, and the gate-level test pass in [run 53296288263](https://github.com/Srijit6/janus-asic/actions/runs/53296288263). |
 | G4 | | Passed on 2027-01-02 (tag `rtl-freeze`, commit 2f634e7). No stretch function is in the RTL (decision 27). |
 | G5 | | Passed on 2027-01-02. 41 proofs, the gate-level test, and five protocols after the freeze. |
-| G6 | | The write-up is complete. The submission is open. |
+| G6 | | The write-up is complete, and the work is in `main`. The user makes the submission. |
 
 ## Summary
 
@@ -25,7 +25,7 @@ loopback. The source is at https://github.com/Srijit6/janus-asic.
 | Typical, 1.20 V, 25 C | +3.60 ns | +0.26 ns |
 | Fast, 1.32 V, -40 C | +5.11 ns | +0.08 ns |
 
-Route DRC, Magic DRC, LVS, and antenna: 0 errors. The Tiny Tapeout precheck passes. All 17 gate-level tests pass (see `docs/VERIFICATION.md`; [run 53296288263](https://github.com/Srijit6/janus-asic/actions/runs/53296288263)).
+Route DRC, Magic DRC, LVS, and antenna: 0 errors. The Tiny Tapeout precheck passes. All 17 gate-level tests pass: 12 in [run 53296288263](https://github.com/Srijit6/janus-asic/actions/runs/53296288263), and the 5 new protocols in a local run on the same netlist (see `docs/VERIFICATION.md`).
 
 **What went wrong, and the corrections.**
 
