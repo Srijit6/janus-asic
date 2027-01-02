@@ -192,3 +192,71 @@ async def spi_master(dut):
         assert log == [], (mode, log)
         await chip.control(stop=3)
         dev._run_coroutine_obj.cancel()
+
+
+# ---------------------------------------------------------------- programs that were written after the RTL freeze
+
+SCRATCH = [0x50, 0x05, 0x4B, 0x46, 0x7F]
+
+
+async def both(dut, program_name, wave, lines, expect, a, b, wait, **defs):
+    """Engine 0 is A and engine 1 is B. Both use the same pins of the chip, without loopback. sigrok decodes the pins."""
+    chip = await start(dut, program_name, H.A, defs)
+    await chip.setup(1, program(program_name, **defs), H.B, tol=3)
+    await chip.fault(1, "none")
+    w = Wave(dut, wave, lines, expect)
+    for e, words in ((0, a), (1, b)):
+        if words:
+            await chip.send(e, *words)
+    await chip.control(start=3)
+    await ClockCycles(dut.clk, wait)
+    w.close()
+    rx, log = [await chip.receive(e) for e in (0, 1)], [await chip.log(e) for e in (0, 1)]
+    assert log == [[], []], log
+    return rx
+
+
+@cocotb.test()
+async def ws2812(dut):
+    data = [0x00, 0xFF, 0xA5, 0x3C, 0x80, 0x01]
+    rx = await both(dut, "ws2812", "ws2812", ["din"], data, [(0, d) for d in data], [], 12000)
+    assert rx[1] == [(0, d) for d in data] + [(2, 1)]
+
+
+@cocotb.test()
+async def ps2(dut):
+    """One file for each word: the sigrok decoder gives a word only at the next fall of CLK, and then ignores this fall.
+    Thus each file ends after the first fall of the next word."""
+    data = [0x1C, 0xF0, 0x1D, 0x00]
+    chip = await start(dut, "ps2", H.A, {})
+    await chip.setup(1, program("ps2"), H.B, tol=3)
+    await chip.fault(1, "none")
+    await chip.control(start=3)
+    old = None
+    for i, d in enumerate(data):
+        new = Wave(dut, f"ps2_{i}", ["clk", "data"], [d]) if i + 1 < len(data) else None
+        await chip.send(0, (0, d))
+        await ClockCycles(dut.clk, 2500)
+        if old:
+            old.close()
+        old = new
+        await ClockCycles(dut.clk, 57500)
+    assert await chip.receive(1) == [(0, d) for d in data]
+    assert await chip.log(0) == [] and await chip.log(1) == []
+
+
+@cocotb.test()
+async def onewire(dut):
+    a = [(0, 0xCC), (0, 0xBE)] + [(0, 0)] * 5 + [(1, 0)]
+    rx = await both(dut, "onewire", "onewire", ["owr"], ["Reset", "Presence: true", 0xCC, 0xBE] + SCRATCH, a, [(0, d) for d in SCRATCH], 380000)
+    assert rx[0] == [(1, d) for d in SCRATCH] + [(2, 1)]
+
+
+@cocotb.test()
+async def swd(dut):
+    """Read IDCODE, and then write CTRL/STAT."""
+    a = [(0, 0xA5), (0, 0xA9), (0, 0), (0, 0), (0, 0), (0, 0x70), (0, 1)]
+    b = [(0, 1), (0, 0x77), (0, 0x24), (0, 0xC1), (0, 0x0B), (0, 0), (0, 1)]
+    rx = await both(dut, "swd", "swd", ["swclk", "swdio"],
+                    ["IDCODE", "OK", "0x0bc12477", "W CTRL/STAT", "OK", "0x70000000"], a, b, 6500)
+    assert [d for _, d in rx[0][:4]] == [0x77, 0x24, 0xC1, 0x0B]

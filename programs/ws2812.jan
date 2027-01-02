@@ -1,0 +1,29 @@
+; WS2812 (addressable LED), A is the controller, B is the first LED
+; Semantics: docs/ISA.md. This program was written after the tag rtl-freeze.
+; The data is the width of a pulse. A frame ends when the line stays low: the host stops to send words.
+time rst   = 60us       ; also the minimum time before the first bit
+time t0h   = 400ns
+time t0lo  = 250ns
+time t0hi  = 550ns
+time t1h   = 800ns
+time t1lo  = 650ns
+time t1hi  = 950ns
+time bit   = 1.25us
+time blo   = 1.1us
+time gap   = 5us        ; longest time between two bits of one frame
+line DIN idle A low pushpull
+order msb
+
+idle: A: DIN rise         at rst  min rst   max inf   of t0 set t0 wait tx
+cell: A: DIN = data       at t0h  min t0lo  max t0hi  of t0
+      A: DIN = low        at t1h  min t1lo  max t1hi  of t0
+      A: DIN rise         at bit  min blo   max gap   of t0 set t0
+      loop c0, 7 -> cell
+      A: DIN = data       at t0h  min t0lo  max t0hi  of t0
+      A: DIN = low        at t1h  min t1lo  max t1hi  of t0
+      end A
+      choice A:
+        0: DIN rise       at bit  min blo   max gap   of t0 set t0 -> cell
+        1: quiet on L1 max rst of t0 -> show
+show: mark 1
+      jmp idle

@@ -39,11 +39,39 @@ def spi(vcd, expect):
                 miso=[int(x, 16) for x in sigrok(vcd, d, "spi=miso-data")])
 
 
+def ws2812(vcd, _):
+    rgb = [int(x.lstrip("#"), 16) for x in sigrok(vcd, "rgb_led_ws281x:din=din", "rgb_led_ws281x=rgb")]
+    return [b for v in rgb for b in (v >> 8 & 0xFF, v >> 16, v & 0xFF)]         # the line has the order green, red, blue
+
+
+def ps2(vcd, _):
+    return [int(x.removeprefix("Data: "), 16) for x in sigrok(vcd, "ps2:clk=clk:data=data", "ps2=word:parity-err")]
+
+
+def onewire(vcd, _):
+    out, bits = [], []
+    for x in sigrok(vcd, "onewire_link:owr=owr", "onewire_link=bit:reset:presence:warnings"):
+        m = re.fullmatch(r"Bit: ([01])", x)
+        if m:
+            bits.append(int(m[1]))
+            if len(bits) == 8:
+                out.append(sum(v << n for n, v in enumerate(bits)))
+                bits = []
+        else:
+            out.append(x)
+    return out + bits
+
+
+def swd(vcd, _):
+    return sigrok(vcd, "swd:swclk=swclk:swdio=swdio", "swd=read:write:ack:data:parity")
+
+
 def check(waves):
     good = True
     for f in sorted(Path(waves).glob("*.vcd")):
         expect = json.loads(f.with_suffix(".json").read_text())
-        got = {"uart": uart, "i2c_": i2c, "spi_": spi}[f.name[:4]](f, expect)
+        got = {"uart": uart, "i2c": i2c, "spi": spi, "ws2812": ws2812, "ps2": ps2, "onewire": onewire,
+               "swd": swd}[f.stem.split("_")[0]](f, expect)
         ok = got == expect
         good &= ok
         print(f"sigrok {f.stem:8} {'pass' if ok else f'FAIL: {got} and not {expect}'}")

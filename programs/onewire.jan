@@ -1,0 +1,61 @@
+; 1-Wire at standard speed, A is the controller, B is a device
+; Semantics: docs/ISA.md. This program was written after the tag rtl-freeze.
+; The direction after each byte comes from the byte. If its high bits are 10 (for example 0xBE, read the scratchpad), the
+; device sends all subsequent bytes. Else, the controller sends the next byte.
+; Words of A: tag 0 is a byte, or one token (any value) for each byte that it reads. Tag 1 ends the transfer.
+; Words of B: the data that the device sends. A device with no word does not answer the reset: mark 2, and the program stops.
+time u1    = 1us
+time u5    = 5us        ; release time of a bit 1
+time u15   = 15us       ; the sample point
+time u30   = 30us
+time u60   = 60us
+time u65   = 65us
+time u75   = 75us
+time slot  = 80us
+time u120  = 120us
+time u240  = 240us
+time rst   = 480us
+time rstd  = 500us
+line DQ idle A high opendrain
+order lsb
+
+idle: A: DQ fall          at T0   min T0    max inf   of t2 set t0 wait tx     ; reset
+      A: DQ rise          at rstd min rst   max inf   of t0 set t1
+      choice B:
+        0: DQ fall        at u30  min u15   max u60   of t1 set t2 -> here
+        1: quiet on L1 max u120 of t1 -> none
+      jmp none            ; after a MISSING violation only
+here: B: DQ rise          at u120 min u60   max u240  of t2 set t2
+      quiet at rstd of t1 set t2
+      A: DQ fall          at u5   min u1    max inf   of t2 set t0 wait tx
+send: A: DQ = data        at u5   min u1    max u15   of t0
+      A: DQ = high        at u65  min u60   max u75   of t0
+      A: DQ fall          at slot min u75   max inf   of t0 set t0
+      loop c0, 7 -> send
+      A: DQ = data        at u5   min u1    max u15   of t0
+      A: DQ = high        at u65  min u60   max u75   of t0
+      end A
+      br A.0 == 0 -> more
+      br A.1 == 0 -> next
+more: choice A:
+        0: DQ fall        at slot min u75   max u240  of t0 set t0 -> send
+        1: quiet on L1 max rst of t0 -> stop
+
+next: choice A:
+        0: DQ fall        at slot min u75   max u240  of t0 set t0 -> read
+        1: quiet on L1 max rst of t0 -> stop
+read: B: DQ = data        at u5   min u1    max u15   of t0
+      B: DQ = high        at u30  min u15   max u60   of t0
+      A: DQ fall          at slot min u75   max inf   of t0 set t0
+      loop c0, 7 -> read
+      B: DQ = data        at u5   min u1    max u15   of t0
+      B: DQ = high        at u30  min u15   max u60   of t0
+      end B
+      drop A
+      jmp next
+
+stop: drop A
+      mark 1
+      jmp idle
+none: mark 2
+      halt

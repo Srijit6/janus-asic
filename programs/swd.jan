@@ -1,0 +1,65 @@
+; SWD (Arm serial wire debug), A is the debugger, B is the target
+; Semantics: docs/ISA.md. This program was written after the tag rtl-freeze.
+; Words of A for a write: the request byte, 4 data bytes, and one word with the parity of the 32 bits. For a read: the request.
+; Words of B for a read: 1 (the answer OK), 4 data bytes, and one word with the parity. For a write: 1.
+; The parity of a word has 8 bits at most in Janus. Thus the host calculates and checks the parity of the 32 bits.
+; If the answer is not OK: mark 4, and the program stops. The line reset (50 clocks) is not in this program.
+time half  = 500ns
+time halfm = 400ns
+time dly   = 100ns
+time valid = 200ns
+line CLK idle A high pushpull
+line DIO idle A high pushpull
+order lsb
+
+idle: A: CLK fall         at half min halfm max inf   of t1 set t0 wait tx
+req:  A: DIO = data       at dly  min T0    max valid of t0
+      A: CLK rise         at half min halfm max inf   of t0 set t1
+      A: CLK fall         at half min halfm max inf   of t1 set t0
+      loop c0, 8 -> req
+      A: DIO = z          at dly  min T0    max valid of t0
+      end A
+      A: CLK rise         at half min halfm max inf   of t0 set t1             ; turnaround
+ack:  B: DIO = data       at dly  min T0    max valid of t1
+      A: CLK fall         at half min halfm max inf   of t1 set t0
+      A: CLK rise         at half min halfm max inf   of t0 set t1
+      loop c0, 3 -> ack
+      drop B
+      br B.2 == 0 -> bad
+      br A.5 == 0 -> wr
+
+rd:   B: DIO = data       at dly  min T0    max valid of t1
+      A: CLK fall         at half min halfm max inf   of t1 set t0
+      A: CLK rise         at half min halfm max inf   of t0 set t1
+      loop c0, 8 -> rd
+      end B
+      loop c1, 4 -> rd
+      B: DIO = data       at dly  min T0    max valid of t1                    ; parity: bit 7 of the received word
+      A: CLK fall         at half min halfm max inf   of t1 set t0
+      A: CLK rise         at half min halfm max inf   of t0 set t1
+      end B
+      B: DIO = z          at dly  min T0    max valid of t1
+      A: CLK fall         at half min halfm max inf   of t1 set t0
+      A: CLK rise         at half min halfm max inf   of t0 set t1             ; turnaround
+      jmp idle
+
+wr:   B: DIO = z          at dly  min T0    max valid of t1
+      A: CLK fall         at half min halfm max inf   of t1 set t0
+      A: CLK rise         at half min halfm max inf   of t0 set t1             ; turnaround
+wbit: A: CLK fall         at half min halfm max inf   of t1 set t0 wait tx
+      A: DIO = data       at dly  min T0    max valid of t0
+      A: CLK rise         at half min halfm max inf   of t0 set t1
+      loop c0, 8 -> wbit
+      end A
+      loop c1, 4 -> wbit
+      A: CLK fall         at half min halfm max inf   of t1 set t0 wait tx
+      A: DIO = data       at dly  min T0    max valid of t0                    ; parity: bit 7 of the received word
+      A: CLK rise         at half min halfm max inf   of t0 set t1
+      end A
+      jmp idle
+
+bad:  B: DIO = z          at dly  min T0    max valid of t1
+      A: CLK fall         at half min halfm max inf   of t1 set t0
+      A: CLK rise         at half min halfm max inf   of t0 set t1
+      mark 4
+      halt

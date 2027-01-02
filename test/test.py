@@ -432,3 +432,50 @@ async def test_two_contracts_at_the_same_time(dut):
         return out
     assert [decode([x[n] for x in wave]) for n in (0, 1)] == [[0x4A, 0x81], [0xB5]]
     assert await chip.log(0) == [] and await chip.log(1) == [] and pads.fights == 0
+
+
+# ---------------------------------------------------------------- programs that were written after the RTL freeze
+
+def faster(name, n):
+    """All times of the program divided by n. The same binary runs, and the test is short enough for the gate-level netlist."""
+    return {k: f"{c // n} cycles" for k, c in program(name).cycles.items() if k != "T0"}
+
+
+@cocotb.test()
+async def test_new_ws2812(dut):
+    data = [(0, d) for d in (0x00, 0xFF, 0xA5)]
+    _, _, rx, log = await self_test(dut, "ws2812", dict(rst="6us"), data, [], 2900, tol=2)
+    assert rx == [[(2, 1)], data + [(2, 1)]] and log == [[], []], (rx, log)
+
+
+@cocotb.test()
+async def test_new_manchester(dut):
+    data = [(0, d) for d in (0x00, 0xFF, 0x96, 0x35)]
+    _, _, rx, log = await self_test(dut, "manchester", {}, data, [], 3200, tol=2)
+    assert rx == [[], data] and log == [[], []], (rx, log)
+
+
+@cocotb.test()
+async def test_new_ps2(dut):
+    data = [(0, d) for d in (0x1C, 0xF0, 0x1C)]
+    _, _, rx, log = await self_test(dut, "ps2", faster("ps2", 30), data, [], 6500, tol=2)
+    assert rx == [[], data] and log == [[], []], (rx, log)
+
+
+@cocotb.test()
+async def test_new_onewire(dut):
+    """Reset, presence, skip ROM, read the scratchpad, and two bytes from the device."""
+    a = [(0, 0xCC), (0, 0xBE), (0, 0), (0, 0), (1, 0)]
+    _, _, rx, log = await self_test(dut, "onewire", faster("onewire", 8), a, [(0, 0x50), (0, 0x05)], 36000, tol=2)
+    assert rx == [[(1, 0x50), (1, 0x05), (2, 1)], [(0, 0xCC), (0, 0xBE), (2, 1)]] and log == [[], []], (rx, log)
+
+
+@cocotb.test()
+async def test_new_swd(dut):
+    """Read IDCODE, and then write CTRL/STAT. Bit 7 of the last word of each transfer is the parity."""
+    a = [(0, 0xA5), (0, 0xA9), (0, 0x12), (0, 0x34), (0, 0x56), (0, 0xF0), (0, 1)]
+    b = [(0, 1), (0, 0x77), (0, 0x24), (0, 0xC1), (0, 0x0B), (0, 0), (0, 1)]
+    _, _, rx, log = await self_test(dut, "swd", dict(half="200ns", halfm="150ns"), a, b, 2700, tol=2)
+    assert [d for _, d in rx[0][:4]] == [0x77, 0x24, 0xC1, 0x0B] and rx[0][4][1] >> 7 == 0, rx
+    assert rx[1][:6] == [(0, 0xA5), (0, 0xA9), (0, 0x12), (0, 0x34), (0, 0x56), (0, 0xF0)] and rx[1][6][1] >> 7 == 1, rx
+    assert log == [[], []], log

@@ -1,0 +1,29 @@
+; PS/2, from the device (A) to the host (B)
+; Semantics: docs/ISA.md. This program was written after the tag rtl-freeze.
+; If the host has no space, it holds CLK low after the stop bit. This is the "inhibit" condition of PS/2.
+time half  = 40us
+time halfm = 30us
+time halfx = 50us
+time dly   = 15us
+time dlo   = 5us
+time dhi   = 25us
+line CLK idle A high opendrain
+line DAT idle A high opendrain
+order lsb
+parity odd
+
+idle: A:  DAT fall        at half min halfm max inf   of t0 set t1 wait tx     ; start bit
+      A:  CLK fall        at dly  min dlo   max dhi   of t1 set t1
+cell: A:  CLK rise        at half min halfm max halfx of t1 set t0
+      A:  DAT = data      at dly  min dlo   max dhi   of t0
+      A:  CLK fall        at half min halfm max halfx of t0 set t1
+      loop c0, 8 -> cell
+      A:  CLK rise        at half min halfm max halfx of t1 set t0
+      A:  DAT = par       at dly  min dlo   max dhi   of t0
+      A:  CLK fall        at half min halfm max halfx of t0 set t1
+      A:  CLK rise        at half min halfm max halfx of t1 set t0
+      A:  DAT = high      at dly  min dlo   max dhi   of t0                    ; stop bit
+      A:  CLK fall        at half min halfm max halfx of t0 set t1
+      end A
+      AB: CLK rise        at half min halfm max inf   of t1 set t0 wait rx
+      jmp idle

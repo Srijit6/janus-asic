@@ -14,7 +14,7 @@ import decode
 
 HERE = Path(__file__).resolve().parent
 SRC = HERE.parents[1] / "src"
-TESTS = ["uart_sink", "uart_source", "i2c_memory", "i2c_master", "spi_slave", "spi_master"]
+TESTS = ["uart_sink", "uart_source", "i2c_memory", "i2c_master", "spi_slave", "spi_master", "ws2812", "ps2", "onewire", "swd"]
 build, waves = HERE / "sim_build", HERE / "sim_build" / "waves"
 waves.mkdir(parents=True, exist_ok=True)
 for f in waves.iterdir():
