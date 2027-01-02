@@ -17,14 +17,14 @@
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "The value is in nanoseconds, so 20ns == 50MHz.",
-  "CLOCK_PERIOD": 16.6,
+  "CLOCK_PERIOD": 16.66,
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
-  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
+  "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.1,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
-  "//": "DELAY 3 closes the timing at all corners with the settings below. The default (DELAY 4) adds more buffers.",
+  "//": "AREA 0 makes the smallest circuit. The version with two engines needs the free area for the timing repair.",
   "SYNTH_STRATEGY": "AREA 0",
 
   "//": "Wire load (pF/um) and resistance (kOhm/um) for estimates before routing. The PDK gives no values, and the",
@@ -39,8 +39,8 @@
   },
 
   "//": "Timing repair: continue until this margin, place with the slow paths in mind, and repair again after global routing.",
-  "PL_RESIZER_SETUP_SLACK_MARGIN": 0.5,
-  "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.4,
+  "PL_RESIZER_SETUP_SLACK_MARGIN": 0.8,
+  "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.8,
   "PL_TIMING_DRIVEN": 1,
   "RUN_POST_GRT_RESIZER_TIMING": 1,
 
@@ -48,6 +48,8 @@
   "EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_nor4_1", "sg13cmos5l_nor4_2", "sg13cmos5l_nor3_1", "sg13cmos5l_a221oi_1", "sg13cmos5l_nand4_1", "sg13cmos5l_xnor2_1", "sg13cmos5l_a21o_1"],
 
   "RUN_MAGIC_DRC": 1,
+  "//": "The default (0.3) keeps 30 % of each metal layer free. Metal3 was then full, and wires made detours of up to 2 mm.",
+  "GRT_ADJUSTMENT": 0.1,
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
 

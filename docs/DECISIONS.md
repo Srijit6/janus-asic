@@ -58,3 +58,13 @@
   register. The time of each event, the count of violations, and the status pins did not change. `docs/ISA.md` rule 8 tells the change.
 - We changed the model first. The lockstep test then failed on the old RTL, and passes on the new RTL.
 - `xnor2_1` and `a21o_1` are also excluded: they have no margin for a long wire, and one of them had a delay of 3.7 ns.
+
+## 32. Less area and free wires for the layout with two engines (2027-01-02)
+
+- The words of the transmit FIFO and of the violation log are now latches, as the words of the program memory are (decision 25).
+  Flip-flops with a hold multiplexer used more area, and the placement of the layout failed.
+- The global router kept 30 % of each metal layer free (`GRT_ADJUSTMENT`). Metal3 was then full, and some wires made long detours. One
+  wire between two points at a distance of 0.6 mm went to the lower edge of the chip and back. With 10 %, the router reports no
+  congestion, and the worst setup slack of the same design changed from -1.39 ns to -0.22 ns.
+- `CLOCK_PERIOD` is 16.66 ns (60.02 MHz). The clock of the design is 60 MHz.
+- The last multiplexer cell of the program memory has only a weak size. A `buf_4` cell now drives its long wire.
