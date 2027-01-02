@@ -12,3 +12,11 @@ u._unused
 u.u_tx.push
 u.u_tx.din
 u.u_rx.pop
+u.u_tx.g_w[0].g_latch.u_word.d
+u.u_tx.g_w[1].g_latch.u_word.d
+u.u_tx.g_w[2].g_latch.u_word.d
+u.u_tx.g_w[3].g_latch.u_word.d
+u.u_tx.g_w[4].g_latch.u_word.d
+u.u_tx.g_w[5].g_latch.u_word.d
+u.u_tx.g_w[6].g_latch.u_word.d
+u.u_tx.g_w[7].g_latch.u_word.d

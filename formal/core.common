@@ -298,3 +298,11 @@ u.g_mem[126].u_word.we
 u.g_mem[127].u_word.d
 u.g_mem[127].u_word.we
 u.e_rdata[0]
+u.g_eng[0].g_on.u_engine.u_tx.g_w[0].g_latch.u_word.d
+u.g_eng[0].g_on.u_engine.u_tx.g_w[1].g_latch.u_word.d
+u.g_eng[0].g_on.u_engine.u_tx.g_w[2].g_latch.u_word.d
+u.g_eng[0].g_on.u_engine.u_tx.g_w[3].g_latch.u_word.d
+u.g_eng[0].g_on.u_engine.u_tx.g_w[4].g_latch.u_word.d
+u.g_eng[0].g_on.u_engine.u_tx.g_w[5].g_latch.u_word.d
+u.g_eng[0].g_on.u_engine.u_tx.g_w[6].g_latch.u_word.d
+u.g_eng[0].g_on.u_engine.u_tx.g_w[7].g_latch.u_word.d
