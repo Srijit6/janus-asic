@@ -10,10 +10,13 @@ Start each session from `docs/STATUS.md`. The semantics are in `docs/ISA.md`. Re
 - Lockstep test, RTL against model: `python3 test/lockstep/run.py 8 50 0` (shards, programs for each shard, first seed)
 - Chip test through the host port: `cd test && make clean && make && python3 -m cocotb_tools.check_results results.xml`
 - Lint and synthesis check: `tools/lint.sh`
+- All tests that the installed tools permit: `tools/check.sh`. All plots: `tools/plots.py --measure`
+- Proofs: `python3 formal/run.py`. Outside bus models and sigrok: `python3 test/outside/run.py`. Defect test: `python3 tools/mutate.py`
 - GDS, precheck, gate-level test: push to GitHub, then `gh run list -b dev`
 
 ## Rules
 
+- The RTL is frozen (tag `rtl-freeze`). Do not change `src/` without a decision of the user.
 - Write documents in ASD-STE100 Simplified Technical English style.
 - Write the test before the RTL. Do not make a test weaker to get a pass.
 - Show only results that a command in this repository can reproduce. Identify simulated results as simulated.

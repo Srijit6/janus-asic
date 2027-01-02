@@ -61,10 +61,21 @@
 
 ## 32. Less area and free wires for the layout with two engines (2027-01-02)
 
-- The words of the transmit FIFO and of the violation log are now latches, as the words of the program memory are (decision 25).
+- The words of the transmit FIFO and of the violation log are now latches, as the words of the program memory are (decision 21).
   Flip-flops with a hold multiplexer used more area, and the placement of the layout failed.
 - The global router kept 30 % of each metal layer free (`GRT_ADJUSTMENT`). Metal3 was then full, and some wires made long detours. One
   wire between two points at a distance of 0.6 mm went to the lower edge of the chip and back. With 10 %, the router reports no
   congestion, and the worst setup slack of the same design changed from -1.39 ns to -0.22 ns.
 - `CLOCK_PERIOD` is 16.66 ns (60.02 MHz). The clock of the design is 60 MHz.
 - The last multiplexer cell of the program memory has only a weak size. A `buf_4` cell now drives its long wire.
+
+## 33. RTL freeze, and five protocols after it (2027-01-02)
+
+- The tag `rtl-freeze` is on commit 2f634e7. The RTL has no SRAM, no bit unit, and no USB or Ethernet helper (decision 27).
+- After the tag, we wrote programs for WS2812, Manchester code, PS/2, 1-Wire, and SWD. We did not write drafts before it. The RTL,
+  the assembler, the model, and the host driver did not change: `git diff rtl-freeze -- src sw/janus` shows nothing.
+- Limits that the programs show: the parity in Janus is for one word of 8 bits. Thus the host calculates the parity of the
+  32 bits of SWD. The 1-Wire program gets the direction of a byte from the high bits of the byte before it. This is correct for
+  "skip ROM", "convert", and "read scratchpad", but not for each command of each 1-Wire device.
+- The sigrok decoder for PS/2 gives a word only at the next fall of CLK, and does not use this fall for the next word. Thus the test
+  writes one waveform file for each word.

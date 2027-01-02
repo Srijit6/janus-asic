@@ -48,15 +48,17 @@ the proofs of P4 and P6 can fail: P4 fails if the exception for the receive FIFO
 
 ## 3. Results
 
-On the RTL with two engines, after the changes of decision 31 (2027-01-02):
+On the frozen RTL with two engines (tag `rtl-freeze`, 2027-01-02):
 
 | Check | Result |
 |---|---|
-| Model tests | 103 tests pass |
+| Model tests | 120 tests pass. 17 of them are for the protocols of section 4. |
 | Duality | 10 000 random programs (seeds 80000 to 89999): no violation without a fault. A shifted edge gave the correct record. |
-| Lockstep | 360 seeds for each of 4 random tests (70000 to 70359), 4 protocols in 3 roles, and 13 directed cases: no difference in any cycle |
-| Chip tests | 12 of 12 pass. 5 of them use the loopback. |
-| Outside models | cocotbext-uart, cocotbext-i2c, and cocotbext-spi (modes 0 to 3), in both directions: 6 of 6 tests pass. The sigrok decoders give the correct bytes for 12 of 12 waveforms. |
+| Lockstep | 400 seeds for each of 4 random tests (95000 to 95399), 4 protocols in 3 roles, and 13 directed cases: no difference in any cycle |
+| Chip tests | 17 of 17 pass. 10 of them use the loopback. |
+| Gate level | 17 of 17 chip tests pass on the netlist of `submittable-2`: 12 in [run 53296288263](https://github.com/Srijit6/janus-asic/actions/runs/53296288263), and the 5 new protocols in a local run of `GATES=yes make` with the same netlist, cell models, and simulator version (Icarus Verilog 13.0). Version 12.0 gives unknown values in reset with these cell models. Do not use it for this test. |
+| Outside models | cocotbext-uart, cocotbext-i2c, and cocotbext-spi (modes 0 to 3), in both directions: 6 of 6 tests pass. |
+| sigrok | The decoders give the correct data for 18 of 18 waveforms: UART, I2C, SPI, WS2812, PS/2, 1-Wire, and SWD. |
 | Proofs | 41 of 41 tasks pass |
 | Defect test | 37 defects, and the tests find all of them: 33 by lockstep, 2 by a chip test, and 2 by a proof. |
 | Margins | `docs/data/margin_uart.csv` and `docs/data/margin_spi.csv`. Each measured SPI limit is equal to the limit in the program. |
@@ -67,7 +69,24 @@ starts an engine without an edge. We added a test for each one.
 The SPI target of cocotbext-spi changes MOSI after the last clock edge while CS is still low. The program does not permit this, and
 Janus records it. Thus the data of this test ends with a 0 bit.
 
-## 4. Defects that this work found
+## 4. Protocols that we wrote after the RTL freeze
+
+The tag `rtl-freeze` came first. Then we wrote five programs. `git diff rtl-freeze -- src sw/janus` shows no change of the chip, the
+assembler, the model, or the host driver.
+
+| Program | Words of 128 | Model: A, B, and REFEREE agree | Decoder in the test | RTL in loopback | sigrok, from the pins |
+|---|---|---|---|---|---|
+| `ws2812.jan` | 13 | yes | yes | yes | yes |
+| `manchester.jan` | 8 | yes | yes | yes | no decoder in sigrok |
+| `ps2.jan` | 16 | yes, with the "inhibit" condition of the host | yes | yes | yes |
+| `onewire.jan` | 36 | yes, also without a device | yes | yes | yes |
+| `swd.jan` | 49 | yes, also with the answer WAIT | yes | yes | yes |
+
+One shifted edge in each program gave the correct event, cause, and time error in B and in the referee. For sigrok, engine 0 is A and
+engine 1 is B on the same pins of the chip. There was no real WS2812, PS/2, 1-Wire, or SWD device, also no model of one that other people wrote.
+The limits of each program are in decision 33.
+
+## 5. Defects that this work found
 
 | Source | Found |
 |---|---|
@@ -79,9 +98,10 @@ Four of the six defects of the second review were the same in the model and in t
 The other two were different in the model and in the RTL, but no random program had the necessary sequence. Lockstep now
 has a random test for the more important one (`random_data_lines`).
 
-## 5. Gaps
+## 6. Gaps
 
 - There is no hardware test. Pad delays, signal shape, and real pull-up resistors are not in the simulations.
+- The new protocols of section 4 have tests against themselves and against decoders, not against device models of other people.
 - The gate-level test has no delays from the layout. The static timing analysis of the flow covers them.
 - P3, P7, and P8 do not cover alternatives of a choice. Lockstep and the protocol tests cover them.
 - The proofs use the RTL. The flow does not prove that the netlist is equal to the RTL.

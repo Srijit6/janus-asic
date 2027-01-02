@@ -40,6 +40,7 @@ and then 32-bit words.
 
 1. Read address 0xC2 and compare it with the identification.
 2. Assemble a program from `programs/` and load it with `sw/janus/host.py`.
+   Programs: UART, SPI (4 modes), I2C, WS2812, Manchester code, PS/2, 1-Wire, and SWD.
 3. Write the role and the time table. Start the engine with address 0xC0.
 4. Read the receive FIFO and the violation log.
 
