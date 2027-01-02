@@ -48,13 +48,13 @@ the proofs of P4 and P6 can fail: P4 fails if the exception for the receive FIFO
 
 ## 3. Results
 
-On the RTL with two engines, after the corrections of decision 29 (2027-01-02):
+On the RTL with two engines, after the changes of decision 31 (2027-01-02):
 
 | Check | Result |
 |---|---|
 | Model tests | 103 tests pass |
-| Duality | 10 000 random programs (seeds 50000 to 59999): no violation without a fault. A shifted edge gave the correct record. |
-| Lockstep | 455 seeds for each of 4 random tests (40000 to 40174 and 60000 to 60279), 4 protocols in 3 roles, and 13 directed cases: no difference in any cycle |
+| Duality | 10 000 random programs (seeds 80000 to 89999): no violation without a fault. A shifted edge gave the correct record. |
+| Lockstep | 360 seeds for each of 4 random tests (70000 to 70359), 4 protocols in 3 roles, and 13 directed cases: no difference in any cycle |
 | Chip tests | 12 of 12 pass. 5 of them use the loopback. |
 | Outside models | cocotbext-uart, cocotbext-i2c, and cocotbext-spi (modes 0 to 3), in both directions: 6 of 6 tests pass. The sigrok decoders give the correct bytes for 12 of 12 waveforms. |
 | Proofs | 41 of 41 tasks pass |
