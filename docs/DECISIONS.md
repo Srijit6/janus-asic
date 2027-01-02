@@ -41,3 +41,10 @@
 - The 8x4 die area is 1724.16 x 710.64 um (`tile_sizes.yaml` in tt-support-tools).
 - The SRAM example has open issues 3 and 4: the IR-drop report fails (PSM-0069) with LibreLane 3.1.0rc1.
   This is a risk for the SRAM stretch function.
+
+## 30. Rules check and the merge into `main` (2027-01-02)
+
+- We read the competition post, the Tiny Tapeout competition page, the terms, and the template again. The repository agrees with them.
+- The default branch `main` contains only the template. The user approved a merge of `dev` into `main` after the version with two
+  engines passes the GDS, precheck, and the gate-level test. Do not merge before that.
+- The submission form is not open yet. Only the user submits.
