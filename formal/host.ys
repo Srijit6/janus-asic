@@ -1,11 +1,11 @@
 # The signals in host.skip are the host port and the violation log: they are different, and the proof does not use them.
 # P4: run with `yosys formal/host.ys` from the top directory
-read_verilog -sv -Iformal src/janus_engine.sv src/janus_fifo.v formal/host_side.sv
+read_verilog -sv -Iformal -DJANUS_SIM src/janus_engine.sv src/janus_fifo.v src/janus_store.sv formal/host_side.sv
 hierarchy -top host_side
 proc; memory_map; flatten; async2sync; opt_clean
 rename host_side gold
 design -stash g
-read_verilog -sv -Iformal src/janus_engine.sv src/janus_fifo.v formal/host_side.sv
+read_verilog -sv -Iformal -DJANUS_SIM src/janus_engine.sv src/janus_fifo.v src/janus_store.sv formal/host_side.sv
 chparam -set EXTRA 1 host_side
 hierarchy -top host_side
 proc; memory_map; flatten; async2sync; opt_clean

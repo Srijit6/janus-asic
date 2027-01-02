@@ -108,7 +108,7 @@ module janus_engine (
 `ifdef JANUS_FORMAL
   wire [99:0] f_tx, f_rx;
 `endif
-  janus_fifo #(.W(10), .L(3), .REG(1)) u_tx (
+  janus_fifo #(.W(10), .L(3), .REG(1), .LATCH(1)) u_tx (
       .clk(clk), .rst_n(rst_n), .flush(stop),
       .push(we && addr == 5'h13), .din(wdata[9:0]), .pop(tx_pop),
       .dout(tx_word), .full(tx_full), .empty(tx_empty), .count(tx_count)
@@ -889,7 +889,7 @@ module janus_engine (
   wire [27:0] log_word;
   wire log_full, log_empty;
   wire [2:0] log_count;
-  janus_fifo #(.W(28), .L(2)) u_log (
+  janus_fifo #(.W(28), .L(2), .LATCH(1)) u_log (
       .clk(clk), .rst_n(rst_n), .flush(stop),
       .push(q_vio), .din({q_head, q_time ? sat16(v_diff) : q_err}), .pop(re && addr == 5'h15),
       .dout(log_word), .full(log_full), .empty(log_empty), .count(log_count)

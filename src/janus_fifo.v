@@ -2,11 +2,13 @@
 `default_nettype none
 
 // Synchronous FIFO. A write to a full FIFO and a read from an empty FIFO have no effect.
+// With LATCH = 1, the words are latches (see janus_store). `push` must come from registers with few gates.
 // With REG = 1, `dout` is a register that always has the value of `mem[rp]`: it is early in the cycle.
 module janus_fifo #(
     parameter W = 10,
     parameter L = 3,
-    parameter REG = 0
+    parameter REG = 0,
+    parameter LATCH = 0
 ) (
     input  wire         clk,
     input  wire         rst_n,
@@ -22,7 +24,7 @@ module janus_fifo #(
     , output wire [(W<<L)+3*L+W:0] f_state
 `endif
 );
-  reg [W-1:0] mem[0:(1<<L)-1];
+  wire [W-1:0] mem[0:(1<<L)-1];
   reg [L-1:0] rp, wp;
   wire do_push = push & ~full;
   wire do_pop = pop & ~empty;
@@ -42,10 +44,28 @@ module janus_fifo #(
     end
   endgenerate
 
-  integer i;
+`ifdef JANUS_FORMAL
+  localparam USE_LATCH = 0;  // the solver has no latches; the host and core proofs use the latches
+`else
+  localparam USE_LATCH = LATCH;
+`endif
+  genvar w;
+  generate
+    for (w = 0; w < (1 << L); w = w + 1) begin : g_w
+      if (USE_LATCH) begin : g_latch
+        janus_store #(.W(W)) u_word (.clk(clk), .rst_n(rst_n), .we(do_push && wp == w), .d(din), .q(mem[w]));
+      end else begin : g_flop
+        reg [W-1:0] q;
+        always @(posedge clk or negedge rst_n)
+          if (!rst_n) q <= {W{1'b0}};
+          else if (do_push && !flush && wp == w) q <= din;
+        assign mem[w] = q;
+      end
+    end
+  endgenerate
+
   always @(posedge clk or negedge rst_n)
     if (!rst_n) begin
-      for (i = 0; i < (1 << L); i = i + 1) mem[i] <= {W{1'b0}};
       rp <= 0;
       wp <= 0;
       count <= 0;
@@ -54,10 +74,7 @@ module janus_fifo #(
       wp <= 0;
       count <= 0;
     end else begin
-      if (do_push) begin
-        mem[wp] <= din;
-        wp <= wp + 1'b1;
-      end
+      if (do_push) wp <= wp + 1'b1;
       if (do_pop) rp <= rp + 1'b1;
       count <= count + {{L{1'b0}}, do_push} - {{L{1'b0}}, do_pop};
     end
