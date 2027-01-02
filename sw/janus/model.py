@@ -53,6 +53,7 @@ class Engine:
                                                         # or None after `z`
         self.void = False                               # the word started with an empty transmit FIFO
         self.tx, self.rx, self.log = deque(), deque(), []
+        self.record = None                      # violation of the last cycle: the log stores it in this cycle
         self.nviol, self.underflow, self.overflow = 0, False, False
         self.cycle, self.trace = 0, None
 
@@ -68,8 +69,7 @@ class Engine:
     def violation(self, pc, line, cause, err):
         if not self._violated:                  # one record for each cycle
             self.nviol += 1
-            if len(self.log) < LOG_DEPTH:
-                self.log.append((pc, line, cause, max(-32768, min(32767, err))))
+            self.record = (pc, line, cause, max(-32768, min(32767, err)))
         self._violated = True
 
     def push(self, src, data):
@@ -95,6 +95,9 @@ class Engine:
     # ---- one clock cycle -----------------------------------------------
     def step(self, pinlevels):
         self._violated = False
+        if self.record and len(self.log) < LOG_DEPTH:
+            self.log.append(self.record)
+        self.record = None
         t0 = list(self.t)                       # timers of this cycle
         tn = [x + 1 if x < TIMER_MAX else x for x in t0]
         lvl, chg = list(self.s2), [a != b for a, b in zip(self.s2, self.prev)]

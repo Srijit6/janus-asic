@@ -2,9 +2,11 @@
 `default_nettype none
 
 // Synchronous FIFO. A write to a full FIFO and a read from an empty FIFO have no effect.
+// With REG = 1, `dout` is a register that always has the value of `mem[rp]`: it is early in the cycle.
 module janus_fifo #(
     parameter W = 10,
-    parameter L = 3
+    parameter L = 3,
+    parameter REG = 0
 ) (
     input  wire         clk,
     input  wire         rst_n,
@@ -17,7 +19,7 @@ module janus_fifo #(
     output wire         empty,
     output reg  [  L:0] count
 `ifdef JANUS_FORMAL
-    , output wire [(W<<L)+3*L:0] f_state
+    , output wire [(W<<L)+3*L+W:0] f_state
 `endif
 );
   reg [W-1:0] mem[0:(1<<L)-1];
@@ -27,7 +29,18 @@ module janus_fifo #(
 
   assign full  = count[L];
   assign empty = (count == 0);
-  assign dout  = mem[rp];
+  generate
+    if (REG) begin : g_reg
+      reg [W-1:0] head;
+      wire [L-1:0] rp_n = flush ? {L{1'b0}} : rp + {{L - 1{1'b0}}, do_pop};
+      always @(posedge clk or negedge rst_n)
+        if (!rst_n) head <= {W{1'b0}};
+        else head <= (do_push && !flush && wp == rp_n) ? din : mem[rp_n];
+      assign dout = head;
+    end else begin : g_mem
+      assign dout = mem[rp];
+    end
+  endgenerate
 
   integer i;
   always @(posedge clk or negedge rst_n)
@@ -57,6 +70,6 @@ module janus_fifo #(
       assign f_mem[W*f+:W] = mem[f];
     end
   endgenerate
-  assign f_state = {f_mem, rp, wp, count};
+  assign f_state = {dout, f_mem, rp, wp, count};
 `endif
 endmodule

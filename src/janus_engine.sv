@@ -106,9 +106,9 @@ module janus_engine (
   wire rx_ok = ~rx_full;
 
 `ifdef JANUS_FORMAL
-  wire [89:0] f_tx, f_rx;
+  wire [99:0] f_tx, f_rx;
 `endif
-  janus_fifo #(.W(10), .L(3)) u_tx (
+  janus_fifo #(.W(10), .L(3), .REG(1)) u_tx (
       .clk(clk), .rst_n(rst_n), .flush(stop),
       .push(we && addr == 5'h13), .din(wdata[9:0]), .pop(tx_pop),
       .dout(tx_word), .full(tx_full), .empty(tx_empty), .count(tx_count)
@@ -860,14 +860,38 @@ module janus_engine (
     end
 
   // ---------------------------------------------------------------- violation log and read port
-  // One subtraction for all lines: only the first violation of a cycle is stored
-  wire [21:0] v_diff = {2'b00, tr[v_line]} - 22'd2 - {19'd0, age[v_line]} - {2'b00, v_late ? s_max[v_line] : s_min[v_line]};
+  // Only the first violation of a cycle is stored. Its fields and the operands of its time error are registers: the
+  // subtraction and the write to the log are in the next cycle. Thus the decision and the log are not in one long path.
+  reg        q_vio, q_time;
+  reg [11:0] q_head;  // line, cause, address
+  reg [15:0] q_err;
+  reg [19:0] q_tr, q_limit;
+  reg [ 2:0] q_age;
+  always @(posedge clk or negedge rst_n)
+    if (!rst_n) begin
+      q_vio <= 1'b0;
+      q_time <= 1'b0;
+      q_head <= 0;
+      q_err <= 0;
+      q_tr <= 0;
+      q_limit <= 0;
+      q_age <= 0;
+    end else begin
+      q_vio <= vio && !stop;
+      q_time <= v_time;
+      q_head <= {v_line, v_cause, v_pc};
+      q_err <= v_err;
+      q_tr <= tr[v_line];
+      q_limit <= v_late ? s_max[v_line] : s_min[v_line];
+      q_age <= age[v_line];
+    end
+  wire [21:0] v_diff = {2'b00, q_tr} - 22'd2 - {19'd0, q_age} - {2'b00, q_limit};
   wire [27:0] log_word;
   wire log_full, log_empty;
   wire [2:0] log_count;
   janus_fifo #(.W(28), .L(2)) u_log (
       .clk(clk), .rst_n(rst_n), .flush(stop),
-      .push(vio), .din({v_line, v_cause, v_pc, v_time ? sat16(v_diff) : v_err}), .pop(re && addr == 5'h15),
+      .push(q_vio), .din({q_head, q_time ? sat16(v_diff) : q_err}), .pop(re && addr == 5'h15),
       .dout(log_word), .full(log_full), .empty(log_empty), .count(log_count)
   );
   always @(posedge clk or negedge rst_n)

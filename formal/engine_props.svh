@@ -160,6 +160,7 @@
   always @(posedge clk or negedge rst_n)
     if (!rst_n) {g_nv, g_vio} <= 9'd0;
     else {g_nv, g_vio} <= {nviol, vio && !stop};
+  always @* if (rst_n && f_past) p7_log: assert (q_vio == g_vio);
   always @* if (rst_n && f_past && g_vio) p7_count: assert (nviol != 8'd0 && (nviol == g_nv + 8'd1 || g_nv == 8'hFF));
 
 `endif

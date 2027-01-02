@@ -48,3 +48,13 @@
 - The default branch `main` contains only the template. The user approved a merge of `dev` into `main` after the version with two
   engines passes the GDS, precheck, and the gate-level test. Do not merge before that.
 - The submission form is not open yet. Only the user submits.
+
+## 31. Two paths become shorter for the layout with two engines (2027-01-02)
+
+- The layouts with two engines missed the setup time at the slow corner by 0.8 to 1.9 ns. In the layout with the best result, the
+  longest path started at the read pointer of the transmit FIFO, decided the events of the cycle, calculated the time error, and
+  wrote the violation log: 73 gates.
+- The record of a violation is now a register, and the log stores it one cycle later. The first word of the transmit FIFO is now a
+  register. The time of each event, the count of violations, and the status pins did not change. `docs/ISA.md` rule 8 tells the change.
+- We changed the model first. The lockstep test then failed on the old RTL, and passes on the new RTL.
+- `xnor2_1` and `a21o_1` are also excluded: they have no margin for a long wire, and one of them had a delay of 3.7 ns.

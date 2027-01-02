@@ -467,7 +467,8 @@ The model in `sw/janus/model.py` obeys these rules. The RTL must agree on each c
 7. **Capture.** Each side captures one bit at most in each cycle. If two levels of one side close together, the
    lower line is first, and the other slot closes one cycle later. This also applies to `max next`.
 8. **Violations.** The log stores one record at most for each cycle. A completed edge is first, then the lowest line.
-   The log keeps the first 4 records until the host reads them. A counter continues to count.
+   The log stores a record one cycle after the violation. It keeps the first 4 records until the host reads them.
+   A counter continues to count.
 
 **Faults.** A fault selects one event address and one occurrence, and acts only when this engine owns the event:
 

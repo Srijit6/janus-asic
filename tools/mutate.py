@@ -22,7 +22,7 @@ DEFECTS = [
     (E, "compare[4] = x + 23'sd1 >=", "compare[4] = x >=", "drive one cycle late"),
     (E, "compare[5] = tx == TMAX;", "compare[5] = 1'b0;", "no close at the limit of the timer"),
     (E, "compare[0] = held ? x < lo_held : x < lo;", "compare[0] = x < lo;", "a held change uses the time of now"),
-    (E, "- 22'd2 - {19'd0, age[v_line]}", "- 22'd2", "the log ignores the age of a held change"),
+    (E, "- 22'd2 - {19'd0, q_age}", "- 22'd2", "the log ignores the age of a held change"),
     (E, "done_anchor = 20'd3 + {17'd0, age[l]};", "done_anchor = 20'd3;", "the anchor ignores the age of a held change"),
     (E, "? sat16(v_diff) : v_err", "? v_diff[15:0] : v_err", "no saturation of the time error"),
     (E, "page[l] == 3'd7", "page[l] == 3'd6", "a change is held for 6 cycles and not 7"),
